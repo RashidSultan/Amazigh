@@ -544,48 +544,50 @@ async function pullDrive(force) {
 let F = null, user = null, fbErr = "";
 function fbConfig() {
   if (FIREBASE_CONFIG) return FIREBASE_CONFIG; const o = {};
-  for (const m of (S.fb || "").matchAll(/["']?(apiKey|authDomain|projectId|storageBucket|messagingSenderId|appId)["']?\s*:\s*["']([^"']+)["']/g)) o[m[1]] = m[2];
+  for (const m of (S.fb || "").matchAll(/["']?(apiKey|authDomain|databaseURL|projectId|storageBucket|messagingSenderId|appId)["']?\s*:\s*["']([^"']+)["']/g)) o[m[1]] = m[2];
   return o.apiKey && o.projectId ? o : null;
 }
 async function fbInit() {
   const c = fbConfig(); if (!c || F) return;
   try {
     const b = `https://www.gstatic.com/firebasejs/${FB_VER}/firebase-`;
-    const [a, u, f] = await Promise.all([import(b + "app.js"), import(b + "auth.js"), import(b + "firestore.js")]);
-    const app = a.initializeApp(c, "recallhub"); F = {...u, ...f, auth:u.getAuth(app), fs:f.getFirestore(app)};
+    const [a, u, f] = await Promise.all([import(b + "app.js"), import(b + "auth.js"), import(b + "database.js")]);
+    const app = a.initializeApp(c, "recallhub"); F = {...u, ...f, auth:u.getAuth(app), fs:f.getDatabase(app, dbUrl(c))};
     F.onAuthStateChanged(F.auth, x => { user = x; fbErr = ""; if (view() !== "chat") route(); if (x) auto(true); });
   } catch { fbErr = "Couldn't load Firebase. Check your connection."; }
 }
-const col = () => F.collection(F.fs, "recallhub", user.uid, "entries");
-const fbMsg = x => ({"permission-denied":"Firebase blocked the save. Add the database rules shown in Settings.", "resource-exhausted":"Firebase's daily free limit is used up. Syncing picks up again tomorrow.", "unavailable":"You're offline. Changes are saved on this device."}[(x.code || "").replace("firestore/", "")] || x.message);
+const dbUrl = c => c.databaseURL || `https://${c.projectId}-default-rtdb.firebaseio.com`;
+const at = (...p) => F.ref(F.fs, ["amazigh", user.uid, ...p].join("/"));
+/* Realtime Database waits forever when it can't connect, so give up after a while and try again later */
+const within = (p, ms = 90000) => { let t; return Promise.race([p, new Promise((_, no) => t = setTimeout(() => no(new Error("timeout")), ms))]).finally(() => clearTimeout(t)); };
+const fbMsg = x => { const m = (x.code || "") + " " + x.message; return /permission.?denied/i.test(m) ? "Firebase blocked the save. Add the database rules shown in Settings." : /timeout|offline|network|disconnect/i.test(m) ? (!navigator.onLine ? "You're offline. Changes are saved on this device." : fbConfig()?.databaseURL ? "Couldn't reach your database. It will be tried again." : "Couldn't reach your database. Paste a Firebase config that includes the databaseURL line.") : x.message; };
 async function pullCloud() {
-  if (!user) return 0; let n = 0;
-  const sref = F.doc(F.fs, "recallhub", user.uid, "meta", "settings"), sd = (await F.getDoc(sref)).data();
+  let n = 0;
+  const sd = (await within(F.get(at("settings")), 30000)).val();
   if (sd && sd.u > S.su) { const j = JSON.parse(sd.j); await saveS({...j, archives:{...S.archives, ...j.archives}, su:sd.u, sdirty:false}, false); }
-  let cur = Math.max(0, S.cursor - 10000);
+  let cur = Math.max(0, S.cursor - 10000), key = null;
   for (;;) {
-    const q = await F.getDocs(F.query(col(), F.where("s", ">", F.Timestamp.fromMillis(cur)), F.orderBy("s"), F.limit(250))); if (q.empty) break;
-    const l = [];
-    q.forEach(d => { const x = d.data(), old = E.get(d.id); if (x.s) cur = Math.max(cur, x.s.toMillis()); if (old && old.u >= x.u) return; const e = {...JSON.parse(x.m), id:d.id, u:x.u, dirty:0}; l.push({e, turns:e.del ? null : JSON.parse(x.b || "[]")}); });
+    const q = await within(F.get(F.query(at("entries"), F.orderByChild("s"), key === null ? F.startAt(cur) : F.startAfter(cur, key), F.limitToFirst(200)))), l = []; let size = 0;
+    q.forEach(d => { size++; const x = d.val(), old = E.get(d.key); cur = x.s; key = d.key; if (!x.m || (old && old.u >= x.u)) return; const e = {...JSON.parse(x.m), id:d.key, u:x.u, dirty:0}; l.push({e, turns:e.del ? null : JSON.parse(x.b || "[]")}); });
+    if (!size) break;
     await put(l, {remote:true}); n += l.length; await saveS({cursor:cur}, false);
-    if (q.size < 250) break; setRun("cloud", `Loading your journal: ${num(E.size)} chats`);
+    if (size < 200) break; setRun("cloud", `Loading your journal: ${num(E.size)} chats`);
   }
   return n;
 }
-const bytes = s => new Blob([s]).size;
-function pack(turns) { let b = JSON.stringify(turns), lim = 16000; while (bytes(b) > 9e5 && lim > 200) { b = JSON.stringify(turns.map(t => [t[0], clip(t[1], lim), ...t.slice(2)])); lim /= 2; } return bytes(b) > 9e5 ? JSON.stringify(turns.slice(-200).map(t => [t[0], clip(t[1], 400), t[2]])) : b; }
 async function pushCloud() {
   if (!user) return;
-  if (S.sdirty) { const j = {}; for (const k of SHARED) j[k] = S[k]; const u = S.su; await F.setDoc(F.doc(F.fs, "recallhub", user.uid, "meta", "settings"), {u, j:JSON.stringify(j)}); if (S.su === u) await saveS({sdirty:false}, false); }
+  if (S.sdirty) { const j = {}; for (const k of SHARED) j[k] = S[k]; const u = S.su; await within(F.set(at("settings"), {u, j:JSON.stringify(j)}), 30000); if (S.su === u) await saveS({sdirty:false}, false); }
   const list = [...E.values()].filter(e => e.dirty); let i = 0;
   while (i < list.length) {
-    const b = F.writeBatch(F.fs), sent = []; let size = 0;
-    while (i < list.length && sent.length < 150 && size < 4e6) {
-      const e = list[i++], {idx, dirty, ...m} = e, d = {u:e.u, s:F.serverTimestamp(), m:JSON.stringify(m)};
-      if (e.del) d.b = ""; else if (dirty === 2) d.b = pack(await getBody(e.id));
-      size += d.m.length + (d.b?.length || 0) * 1.2; b.set(F.doc(col(), e.id), d, {merge:true}); sent.push([e, e.u]);
+    const b = {}, sent = []; let size = 0;
+    while (i < list.length && sent.length < 150 && size < 3e6) {
+      const e = list[i++], {idx, dirty, ...m} = e, k = e.id + "/", mj = JSON.stringify(m);
+      b[k + "u"] = e.u; b[k + "s"] = F.serverTimestamp(); b[k + "m"] = mj;
+      if (e.del) b[k + "b"] = null; else if (dirty === 2) { b[k + "b"] = JSON.stringify(await getBody(e.id)); size += b[k + "b"].length; }
+      size += mj.length; sent.push([e, e.u]);
     }
-    await b.commit(); const tx = db.transaction("entries", "readwrite"); for (const [e, u] of sent) if (e.u === u) { e.dirty = 0; tx.objectStore("entries").put(e); } await done(tx);
+    await within(F.update(at("entries"), b)); const tx = db.transaction("entries", "readwrite"); for (const [e, u] of sent) if (e.u === u) { e.dirty = 0; tx.objectStore("entries").put(e); } await done(tx);
     if (list.length > 150) setRun("cloud", `Backing up: ${num(i)} of ${num(list.length)}`);
   }
 }
@@ -835,15 +837,19 @@ function drawChat(end) {
 }
 function drawLive() { const l = $("#live"); if (!l) return; const near = innerHeight + scrollY > document.body.scrollHeight - 160; l.innerHTML = md(chat.live); if (near) scrollTo(0, document.body.scrollHeight); }
 const grow = t => { t.style.height = "44px"; t.style.height = Math.min(150, t.scrollHeight) + "px"; };
-const RULES = `match /recallhub/{uid}/{document=**} {
-  allow read, write: if request.auth != null && request.auth.uid == uid;
+const RULES = `"amazigh": {
+  "$uid": {
+    ".read": "auth != null && auth.uid === $uid",
+    ".write": "auth != null && auth.uid === $uid",
+    "entries": { ".indexOn": ["s"] }
+  }
 }`;
 function vSettings(o) {
   const d = (id, t, s, b) => `<details class="set" id="set-${id}" ${o === id ? "open" : ""}><summary>${t}<em>${s}</em></summary><div>${b}</div></details>`, sw = (k, t) => `<button class="sw" role="switch" aria-checked="${!!S[k]}" data-a="sw" data-k="${k}"><span>${t}</span><i></i></button>`;
   const pend = all().filter(e => !e.ai && e.n).length, c = fbConfig();
   return top_("Settings", {back:1, gear:false}) + `<div class="wrap"><div class="status" id="stat" role="status">${statusLine()}</div>
   ${d("gemini", "Gemini", S.gemKey ? "Connected" : "Needs a key", `<label class="l" for="gk">Gemini API key</label><input class="field" id="gk" type="password" autocomplete="off" value="${esc(S.gemKey)}" placeholder="Paste your key"><p class="hint">Use the key from your other apps, or make one at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. It's stored on this device, and in your private Firebase space once you sign in.</p><div class="btns"><button class="btn" data-a="savekey">Save and test</button></div>${sw("aiFile", "Sort new chats with AI")}<p class="hint">${pend ? plural(pend, "chat") + " waiting to be sorted." : "Everything is sorted."} Sorting sends short excerpts to Gemini.</p><label class="l" for="m1">Model for chatting</label><input class="field" id="m1" data-k="chatModel" list="ml" value="${esc(S.chatModel)}"><label class="l" for="m2">Model for sorting</label><input class="field" id="m2" data-k="fileModel" list="ml" value="${esc(S.fileModel)}"><datalist id="ml">${(S.models || []).map(m => `<option value="${esc(m)}">`).join("")}</datalist>`)}
-  ${d("sync", "Sync and sign-in", user ? "On" : "Off", (user ? `<p style="margin-top:14px">Signed in as <b>${esc(user.email)}</b></p><div class="btns"><button class="btn" data-a="syncnow">Sync now</button><button class="btn q" data-a="signout">Sign out</button></div>` : c ? `<div class="btns"><button class="btn" data-a="signin">Sign in with Google</button></div>${FIREBASE_CONFIG ? "" : `<div class="btns"><button class="btn q" data-a="clearfb">Use a different Firebase project</button></div>`}` : `<label class="l" for="fb">Firebase config</label><textarea class="field" id="fb" placeholder='const firebaseConfig = { apiKey: "…", projectId: "…" }' autocapitalize="off" spellcheck="false"></textarea><p class="hint">Paste the same block your other apps use. It's in the Firebase console under Project settings, Your apps.</p><div class="btns"><button class="btn" data-a="savefb">Save</button></div>`) + (fbErr ? `<p class="hint err">${esc(fbErr)}</p>` : "") + `<label class="l">Database rules</label><p class="hint">In Firebase, open Firestore, Rules. Add these lines beside your existing rules, inside <b>match /databases/…</b>, then publish. They keep your journal readable only by you.</p><pre class="code">${esc(RULES)}</pre><div class="btns"><button class="btn q" data-a="copyrules">Copy rules</button></div>`)}
+  ${d("sync", "Sync and sign-in", user ? "On" : "Off", (user ? `<p style="margin-top:14px">Signed in as <b>${esc(user.email)}</b></p><div class="btns"><button class="btn" data-a="syncnow">Sync now</button><button class="btn q" data-a="signout">Sign out</button></div>` : c ? `<div class="btns"><button class="btn" data-a="signin">Sign in with Google</button></div>${FIREBASE_CONFIG ? "" : `<div class="btns"><button class="btn q" data-a="clearfb">Use a different Firebase project</button></div>`}` : `<label class="l" for="fb">Firebase config</label><textarea class="field" id="fb" placeholder='const firebaseConfig = { apiKey: "…", databaseURL: "…" }' autocapitalize="off" spellcheck="false"></textarea><p class="hint">Paste the same block your other apps use. It's in the Firebase console under Project settings, Your apps.</p><div class="btns"><button class="btn" data-a="savefb">Save</button></div>`) + (fbErr ? `<p class="hint err">${esc(fbErr)}</p>` : "") + `<label class="l">Database rules</label><p class="hint">In Firebase, open Realtime Database, Rules. Add this next to your other apps' blocks, with a comma between them, then publish. It keeps your journal readable only by you.</p><pre class="code">${esc(RULES)}</pre><div class="btns"><button class="btn q" data-a="copyrules">Copy rules</button></div>`)}
   ${d("drive", "Automatic Gemini sync", S.lastDrive && !S.driveErr ? "On" : "Off", `<div class="status" id="drvstat">${driveLine()}</div><ol><li>Open <a href="https://takeout.google.com" target="_blank" rel="noopener">Google Takeout</a>. Press <b>Deselect all</b>, then tick <b>My Activity</b>. Under it, choose only <b>Gemini Apps</b>, and set the format to <b>JSON</b>.</li><li>On the next step choose <b>Add to Drive</b>, <b>Export every 2 months for 1 year</b> and <b>.zip</b>. Create the export.</li><li><button class="link" style="display:inline" data-a="copyscript">Copy the script</button>, open <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">Google Apps Script</a>, and paste it over what's there. A computer is easier for this step.</li><li>Press <b>Deploy</b>, <b>New deployment</b>, type <b>Web app</b>. Set Execute as to <b>Me</b> and access to <b>Anyone</b>. Approve access, then copy the link.</li><li>Paste the link here.</li></ol><label class="l" for="su">Web app link</label><input class="field" id="su" type="url" value="${esc(S.scriptUrl)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"><div class="btns"><button class="btn" data-a="savedrive">Save and sync</button></div><p class="hint">The script opens only files named takeout-….zip, and only for someone with the secret key inside it. Don't share the script.</p>`)}
   ${d("import", "Bring in past chats", plural(all().length, "chat"), `<p style="margin-top:14px">Choose an export file. The hub works out which AI it's from and skips anything it already has.</p><div class="btns"><button class="btn" data-a="pick">Choose files</button></div><ul class="hint" style="padding-left:20px"><li><b>Claude:</b> Settings, Privacy, Export data. Use the .zip from the email.</li><li><b>Copilot:</b> account.microsoft.com/privacy, Copilot, Export all activity history.</li><li><b>Gemini:</b> not needed if automatic sync is on.</li></ul>`)}
   ${d("lock", "Passcode", S.pin ? "On" : "Off", S.pin ? `<div class="btns"><button class="btn q" data-a="pinoff">Turn off passcode</button></div>` : `<label class="l" for="pn">New passcode</label><input class="field" id="pn" type="password" inputmode="numeric" autocomplete="off" placeholder="4 to 8 digits"><p class="hint">Hides the hub from anyone holding your phone. It doesn't encrypt the data, so keep your phone's own lock on. If you forget it, clear this site's data and sign in again.</p><div class="btns"><button class="btn" data-a="pinon">Turn on passcode</button></div>`)}
