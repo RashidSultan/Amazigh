@@ -584,13 +584,24 @@ async function pullCloud() {
   const st = (await within(F.get(at("story")), 60000)).val(); if (st && st.u > T.u && !growing) { await saveT({...newStory(), ...JSON.parse(st.j), u:st.u, dirty:false}, true); n++; }
   let cur = Math.max(0, S.cursor - 10000), key = null;
   for (;;) {
-    const q = await within(F.get(F.query(at("entries"), F.orderByChild("s"), key === null ? F.startAt(cur) : F.startAfter(cur, key), F.limitToFirst(200)))), l = []; let size = 0;
-    q.forEach(d => { size++; const x = d.val(), old = E.get(d.key); cur = x.s; key = d.key; if (!x.m || (old && old.u >= x.u)) return; const e = {...JSON.parse(x.m), id:d.key, u:x.u, dirty:0}; l.push({e, turns:e.del ? null : JSON.parse(x.b || "[]")}); });
+    const q = await within(F.get(F.query(at("entries"), F.orderByChild("s"), key === null ? F.startAt(cur) : F.startAt(cur, key), F.limitToFirst(150)))), l = [], from = key; let size = 0;
+    q.forEach(d => { if (d.key === from) return; size++; const x = d.val(), old = E.get(d.key); cur = x.s; key = d.key; if (!x.m || (old && old.u >= x.u)) return; const e = {...JSON.parse(x.m), id:d.key, u:x.u, dirty:0}; l.push({e, turns:e.del ? null : JSON.parse(x.b || "[]")}); });
     if (!size) break;
     await put(l, {remote:true}); n += l.length; await saveS({cursor:cur}, false);
-    if (size < 200) break; setRun("cloud", `Loading your journal: ${num(E.size)} chats`);
+    setRun("cloud", `Loading your journal: ${num(E.size)} chats`);
   }
-  return n;
+  return n + await compareCloud();
+}
+/* Compares the list of chats here with the list in Firebase, then fetches or re-sends whatever one side lacks */
+async function compareCloud() {
+  let keys; try { const r = await within(fetch(`${dbUrl(fbConfig()).replace(/\/+$/, "")}/amazigh/${user.uid}/entries.json?shallow=true&auth=${await user.getIdToken()}`), 30000); if (!r.ok) return 0; keys = await r.json() || {}; } catch { return 0; }
+  const miss = Object.keys(keys).filter(k => !E.has(k)), lost = [...E.values()].filter(e => !keys[e.id] && !e.dirty); let n = 0;
+  for (let i = 0; i < miss.length; i += 25) {
+    const l = (await within(Promise.all(miss.slice(i, i + 25).map(k => F.get(at("entries", k)))))).map((d, j) => [miss[i + j], d.val()]).filter(([, x]) => x?.m).map(([id, x]) => { const e = {...JSON.parse(x.m), id, u:x.u, dirty:0}; return {e, turns:e.del ? null : JSON.parse(x.b || "[]")}; });
+    await put(l, {remote:true}); n += l.length; setRun("cloud", `Loading your journal: ${num(i + l.length)} of ${num(miss.length)} missing chats`);
+  }
+  for (const e of lost) e.dirty = 2;
+  S.cloudN = Object.keys(keys).length; return n;
 }
 async function pushCloud() {
   if (!user) return;
