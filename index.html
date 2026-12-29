@@ -161,8 +161,20 @@ pre.code{background:var(--sunk);border-radius:10px;padding:12px;font:13px/1.45 u
 /* tabs */
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding-bottom:var(--sb);z-index:6}
 nav div{display:flex;max-width:760px;margin:0 auto;height:var(--tab)}
-nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:var(--mute);text-decoration:none;min-width:0}
+nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;color:var(--mute);text-decoration:none;min-width:0}
 nav svg{width:25px;height:25px} nav a[aria-current]{color:var(--act);font-weight:700}
+/* apps */
+.wgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px} .wg{background:var(--paper);border-top:6px solid var(--c);border-radius:0 0 14px 14px;padding:11px 13px 14px;color:var(--ink);text-decoration:none;min-width:0;display:block} .wg.wide{grid-column:span 2}
+@media(min-width:700px){.wgs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.wh{display:flex;align-items:center;gap:7px;color:var(--mute);font-size:15px;font-weight:700;margin-bottom:7px} .wh i,.lnk i{font-style:normal}
+.wg strong{display:block;font-family:var(--disp);font-size:19px;line-height:1.2} .wide strong{font-size:23px} .wg small{display:block;color:var(--mute);font-size:15px;margin-top:3px;line-height:1.35} .wn{color:var(--mute);font-size:15px;line-height:1.4}
+.wg ul{list-style:none;margin:9px 0 0;padding:0;font-size:15px;line-height:1.35} .wg li{padding:5px 0;border-top:1px solid var(--line)} .wg li.warn{font-weight:700} .wg li.good{font-weight:700;color:var(--ok)}
+.pr{display:flex;justify-content:space-between;margin-top:13px;max-width:420px} .pr span{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px;color:var(--mute)} .pr i{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-weight:700} .pr .p-yes i{background:var(--c);border-color:var(--c);color:#fff} .pr .p-late i{border-color:var(--c);color:var(--ink)}
+.wk{display:flex;gap:3px;margin-top:11px} .wk i{flex:1;max-width:26px;aspect-ratio:1;border-radius:5px;background:var(--sunk);color:var(--mute);font:700 11px var(--body);display:grid;place-items:center} .wk .on{background:var(--c);color:#fff} .wk .td{outline:2px solid var(--gold);outline-offset:1px}
+.cars{display:grid;grid-template-columns:1fr 1fr;gap:16px} .cars div{min-width:0} .cars b{font-family:var(--disp);font-size:21px} .cars small{display:inline;margin-left:7px} .cars span{display:block;margin-top:5px;line-height:1.3} .cars em{font-style:normal;font-weight:700;font-size:15px;color:var(--mute)} .cars .r0 em{color:var(--bad)} .cars .r3 em{color:var(--ok)}
+.need{background:var(--gold);color:var(--gold-ink);border-radius:14px;padding:13px 15px 6px;margin-top:12px} .need h2{font-size:19px} .dueR{display:flex;gap:10px;align-items:center;min-height:46px;color:inherit;text-decoration:none;border-top:1px solid rgba(74,51,0,.22);padding:6px 0;line-height:1.3} .need h2+.dueR{margin-top:9px} .dueR b{flex:1;font-weight:400} .dueR em{font-style:normal;white-space:nowrap;font-size:15px} .dueR .hot{font-weight:700}
+.lnk{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px} .lnk a{display:inline-flex;gap:8px;align-items:center;min-height:46px;padding:0 15px 0 12px;background:var(--paper);border-left:6px solid var(--c);border-radius:0 10px 10px 0;color:var(--ink);text-decoration:none}
+.arr{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);min-height:52px} .arr:first-of-type{margin-top:12px} .arr b{flex:1;font-weight:400;padding-left:4px} .arr .icn:disabled{opacity:.25} .arr .link{min-width:62px;justify-content:flex-end}
 /* story */
 .tree{display:block;width:100%;margin-top:8px;overflow:visible}
 .tree .wood{fill:none;stroke:#9A6B3F;stroke-linecap:round} .tree .br{cursor:pointer;outline-offset:4px} .tree .br.quiet .wood{stroke:var(--mute);stroke-dasharray:1 6}
@@ -219,7 +231,7 @@ const ago = t => { const m = (Date.now() - t) / 6e4; return m < 1 ? "just now" :
 const I = (p, f) => `<svg viewBox="0 0 24 24" fill="${f || "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const ICON = {
   home: I('<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'), journal: I('<path d="M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6M9 12h6M4 17h15"/>'),
-  chat: I('<path d="M4 5h16v11H10l-5 4v-4H4z"/>'), sections: I('<path d="M3 7h7l2 3h9v10H3zM3 7V4h6l2 3"/>'), story: I('<path d="M12 21V9M12 14l-5-4M12 12l5-4"/><circle cx="12" cy="6" r="2.500"/><circle cx="5.500" cy="9" r="2"/><circle cx="18.500" cy="7" r="2"/>'), memory: I('<path d="M12 3l2.6 5.6 6 .7-4.500 4.100 1.200 6L12 16.400 6.700 19.400l1.200-6L3.400 9.300l6-.7z"/>'),
+  chat: I('<path d="M4 5h16v11H10l-5 4v-4H4z"/>'), sections: I('<path d="M3 7h7l2 3h9v10H3zM3 7V4h6l2 3"/>'), apps: I('<rect x="4" y="4" width="7" height="7" rx="1.500"/><rect x="13" y="4" width="7" height="7" rx="1.500"/><rect x="4" y="13" width="16" height="7" rx="1.500"/>'), story: I('<path d="M12 21V9M12 14l-5-4M12 12l5-4"/><circle cx="12" cy="6" r="2.500"/><circle cx="5.500" cy="9" r="2"/><circle cx="18.500" cy="7" r="2"/>'), memory: I('<path d="M12 3l2.6 5.6 6 .7-4.500 4.100 1.200 6L12 16.400 6.700 19.400l1.200-6L3.400 9.300l6-.7z"/>'),
   gear: I('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>'),
   send: I('<path d="M12 20V5M5.500 11.500 12 5l6.500 6.500"/>'), back: I('<path d="M15 5l-7 7 7 7"/>'), plus: I('<path d="M12 5v14M5 12h14"/>'), x: I('<path d="M6 6l12 12M18 6L6 18"/>'),
   check: I('<path d="M5 12.500l4.500 4.500L19 7.500"/>'), stop: I('<rect x="7" y="7" width="10" height="10" rx="1.500"/>', "currentColor"), pin: I('<path d="M12 3l2.600 5.600 6 .7-4.500 4.100 1.200 6L12 16.400 6.700 19.400l1.200-6L3.400 9.300l6-.7z"/>')
@@ -285,7 +297,7 @@ function openDb() {
 const store = (n, m) => db.transaction(n, m).objectStore(n);
 const done = tx => new Promise((ok, no) => { tx.oncomplete = ok; tx.onerror = tx.onabort = () => no(tx.error || new Error("This device is out of storage space.")); });
 const DEF = {gemKey:"", fileModel:"gemini-3.5-flash-lite", chatModel:"gemini-3.8-flash", aiFile:true, web:true, scriptUrl:"", scriptKey:"", mcpKey:"", mcpUrl:"", archives:{}, custom:[], fb:"", lastDrive:0, driveErr:"", cursor:0, su:0, sdirty:false, pin:null};
-const SHARED = ["gemKey","fileModel","chatModel","aiFile","web","scriptUrl","scriptKey","mcpKey","mcpUrl","mcpOk","archives","custom"];
+const SHARED = ["gemKey","fileModel","chatModel","aiFile","web","scriptUrl","scriptKey","mcpKey","mcpUrl","mcpOk","apps","appSet","archives","custom"];
 async function saveS(patch, touch = true) {
   Object.assign(S, patch);
   if (touch && Object.keys(patch).some(k => SHARED.includes(k))) { S.su = Date.now(); S.sdirty = true; }
@@ -829,6 +841,147 @@ async function grow_(force) {
   growing = false; setRun("story"); if (view() === "story" && !typing()) route();
 }
 
+/* ---------- the Apps page: live widgets for the person's other web apps. Everything here only reads. ---------- */
+const HOST = "https://rashidsultan.github.io/";
+const APPS = [
+  {id:"noor", name:"NoorPulse", url:"Noor-Pulse/", e:"🕌", c:"#0E8A5F", wide:1, ttl:10},
+  {id:"perk", name:"PerkPulse", url:"perkpulse/", e:"💳", c:"#4F46C8", wide:1, ttl:30},
+  {id:"iron", name:"IronPulse", url:"ironpulse/", e:"💪", c:"#0E7C9A", ttl:30},
+  {id:"stock", name:"PantryPulse", url:"StockPulse/", e:"🥕", c:"#C2500A", ttl:30},
+  {id:"garage", name:"My Garage", url:"GaragePulse/", e:"🚙", c:"#34607F", wide:1, ttl:60},
+  {id:"tv", name:"RSTstream", url:"tv-tracker/", e:"📺", c:"#B5247F", ttl:720},
+  {id:"home", name:"HomeVault", url:"Home-Inventory/", e:"🏡", c:"#8A5A00", ttl:120},
+  {id:"news", name:"PulseCompare News", url:"perkpulse-news/", e:"📰", c:"#50706D", link:1},
+  {id:"ancient", name:"Ancient Adventures", url:"Ancient-Adventures-/", e:"🏺", c:"#A9552B", link:1}
+];
+const asList = v => (Array.isArray(v) ? v : v && typeof v === "object" ? Object.values(v) : []).filter(Boolean);
+const LS = k => { try { const v = localStorage.getItem(k); try { return JSON.parse(v); } catch { return v; } } catch { return null; } };
+const isoD = d => dayKey(d), dayN = x => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(x || ""); return m ? Date.UTC(+m[1], m[2] - 1, +m[3]) / 864e5 : null; }, till = x => { const n = dayN(x); return n === null ? null : n - dayN(isoD(Date.now())); };
+const inDays = d => d < -1 ? `${-d} days ago` : d === -1 ? "yesterday" : d === 0 ? "today" : d === 1 ? "tomorrow" : `in ${d} days`;
+const shortD = x => { const n = dayN(x); return n === null ? "" : new Date(n * 864e5).toLocaleDateString(undefined, {timeZone:"UTC", month:"short", day:"numeric"}); };
+const usd = n => "$" + Math.round(n).toLocaleString("en-US");
+const addMo = (x, n) => { const d = new Date(dayN(x) * 864e5), m = d.getUTCMonth() + n, y = d.getUTCFullYear(); return new Date(Date.UTC(y, m, Math.min(d.getUTCDate(), new Date(Date.UTC(y, m + 1, 0)).getUTCDate()))).toISOString().slice(0, 10); };
+/* Where each app keeps its data. The codes come from the apps themselves on this device and then travel in the private settings. */
+async function findApps() {
+  const word = (v, re) => typeof v === "string" || typeof v === "number" ? String(v).trim().replace(re, "") : "", K = /[^a-zA-Z0-9_-]/g, got = {}, page = async (u, re) => { try { return location.origin + "/" === HOST ? ((await (await fetch(HOST + u)).text()).match(re) || [])[1] || "" : ""; } catch { return ""; } };
+  const iron = LS("ironpulse_firebase_config"), perk = LS("perkpulse_firebase_config"), gar = LS("my_garage_firebase_v1"), home = LS("homevault.cfg"), tv = LS("neonstream_v2_settings"), have = S.apps || {};
+  if (iron?.roomPassphrase) got.iron = {k:String(iron.roomPassphrase).trim(), db:iron.databaseURL};
+  if (perk?.passphrase) got.perk = {k:String(perk.passphrase).trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_"), db:perk.databaseURL};
+  if (gar?.databaseURL) got.garage = {p:String(gar.path || "myGarage").replace(/^\/+|\/+$/g, "").replace(/\.json$/, ""), db:String(gar.databaseURL).replace(/\.json$/, "")};
+  if (home?.syncCode) got.home = {k:String(home.syncCode).trim(), db:home.firebase?.databaseURL};
+  const n = word(LS("noorpulse_room_id_v4"), K); if (n) got.noor = {k:n};
+  const live = async (id, k) => { try { return !(await appGet(id, "/moved", null, {k})); } catch { return true; } }, base = {...have};
+  const cand = {stock:[word(LS("stockpulse_room_id"), K), "StockPulse/", /\broomId:\s*"([^"]{6,})"/], tv:[String(tv?.roomId || "").trim().replace(K, "_"), "tv-tracker/", /EMBEDDED_ROOM_ID\s*=\s*'([^']{6,})'/]};
+  for (const id in cand) { const [k, u, re] = cand[id], h = have[id]?.k; if (k && k !== h && await live(id, k)) got[id] = {k}; else if (h && k !== h && !await live(id, h)) delete base[id]; else if (h && k === h && !await live(id, h)) delete base[id]; if (!got[id] && !base[id]) { const d = await page(u, re); if (d && await live(id, d)) got[id] = {k:d}; } }
+  const next = {...base, ...got}; if (JSON.stringify(next) !== JSON.stringify(have)) { await saveS({apps:next}); queuePush(); }
+}
+const ROOT = {iron:"ironpulse_rooms", noor:"noorpulse_rooms", perk:"perkpulse_rooms", stock:"stockpulse_rooms", tv:"rooms", home:"homevault_rooms"};
+async function appGet(id, sub = "", root, use) {
+  const a = use || S.apps?.[id]; if (!a) return undefined; const base = String(a.db || dbUrl(fbConfig())).trim().replace(/\/+$/, ""); if (!/^https:\/\/[\w.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(base)) throw new Error("This app's database address looks wrong.");
+  const path = a.p ? a.p.split("/").map(encodeURIComponent).join("/") : (root || ROOT[id]) + "/" + encodeURIComponent(a.k + (id === "stock" ? "-v2" : ""));
+  const r = await within(fetch(`${base}/${path}${sub}.json`, {cache:"no-store"}), 25000); if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? "Firebase refused. The app's sync code or rules may have changed." : "Couldn't read this app right now."); return r.json();
+}
+/* Each reader returns: big (headline), sub, rows [[text, tone]], due [{t, d}] for Needs attention, plus drawing data. */
+const READ = {
+  async noor() {
+    const logs = (S.apps?.noor ? await appGet("noor", "/logs") : LS("noorpulse_tracker_v4")?.logs) || null; if (!logs) return null; const P = ["fajr", "dhuhr", "asr", "maghrib", "isha"], today = isoD(Date.now());
+    const st = d => { const l = logs[d] || {}, fri = new Date(dayN(d) * 864e5).getUTCDay() === 5; return P.map(p => { const x = l.prayers?.[p] || {}; return p === "dhuhr" && fri && l.jumuah ? "yes" : x.missed ? "no" : x.qadha ? "late" : x.prayed ? "yes" : ""; }); };
+    const t = st(today), n = t.filter(x => x === "yes" || x === "late").length; let run = t.every(x => x === "yes") ? 1 : 0; for (let i = 1; i < 2000; i++) { if (!st(isoD(Date.now() - i * 864e5)).every(x => x === "yes")) break; run++; }
+    const sun = Object.values(logs[today]?.sunnah || {}).filter(Boolean).length * 2;
+    return {day:today, big:`${n} of 5 logged today`, sub:run > 1 ? `All five prayed ${run} days in a row` : "", dots:t, rows:sun ? [[`${sun} of 12 sunnah rak'ahs today`]] : [], due:[]};
+  },
+  async perk() {
+    const v = S.apps?.perk ? await appGet("perk", "/cards") : LS("perkpulse_wallet_v2")?.cards; if (!v) return null; const cards = asList(v), now = new Date(), T = new Date(now.getFullYear(), now.getMonth(), now.getDate()), y = T.getFullYear(), m = T.getMonth(), key = d => d.slice(0, 7), pays = [], ends = [];
+    const clamp = (yy, mm, d) => { const last = new Date(yy, mm + 1, 0).getDate(); return isoD(new Date(yy, mm, Math.min(d, last))); };
+    for (const c of cards) {
+      const dd = Math.floor(+c.dueDay || 0), dueDay = dd >= 1 && dd <= 31 ? dd : 0, bal = Math.max(0, +c.statementBalance || 0), paid = String(c.lastPaidDueKey || "").trim(), ex = dayN(c.dueDate) !== null ? c.dueDate : null; let at = null;
+      if (ex && (till(ex) >= -14 || !dueDay || paid !== key(ex))) at = ex;
+      if (!at && dueDay) { const a = clamp(y, m, dueDay), d = till(a); at = d >= 0 || (d >= -7 && paid !== key(a) && bal > 0) ? a : clamp(y, m + 1, dueDay); }
+      if (at && paid !== key(at)) pays.push({n:c.name, d:till(at), at, bal});
+      for (const o of asList(c.offers)) { const d = till(o.expiresAt); if (!o.redeemed && d !== null && d >= 0 && d <= 14) ends.push({t:`${o.title} (${c.name})`, d, v:1}); }
+      for (const b of asList(c.benefits)) { if (!(+b.amount > 0) || (+b.periodYears || 1) > 1) continue; const f = b.frequency, q = Math.ceil((m + 1) / 3), k = f === "monthly" ? isoD(T).slice(0, 7) : f === "quarterly" ? `${y}-Q${q}` : f === "semiannual" ? `${y}-H${m < 6 ? 1 : 2}` : `${y}`, end = f === "monthly" ? new Date(y, m + 1, 0) : f === "quarterly" ? new Date(y, q * 3, 0) : f === "semiannual" ? new Date(y, m < 6 ? 6 : 12, 0) : new Date(y, 12, 0); if (!b.claimedPeriods?.[k]) { const d = till(isoD(end)); if (d <= 14) ends.push({t:`${usd(b.amount)} ${b.title} (${c.name})`, d, v:+b.amount, credit:1}); } }
+    }
+    pays.sort((a, b) => a.d - b.d); ends.sort((a, b) => a.d - b.d || b.v - a.v); const p = pays.find(x => x.bal > 0) || pays[0], left = ends.filter(x => x.credit).reduce((n, x) => n + x.v, 0);
+    return {big:p ? `${p.n} due ${inDays(p.d)}` : "No payments due", sub:p ? `${shortD(p.at)}${p.bal ? ", " + usd(p.bal) : ""}` : `${cards.length} cards`, rows:[...(left ? [[`${usd(left)} in card credits reset within 2 weeks`, "warn"]] : []), ...ends.slice(0, 3).map(x => [`${x.t}: ${x.credit ? "resets" : "ends"} ${inDays(x.d)}`])],
+      due:[...pays.filter(x => x.d <= 7 && x.bal > 0).map(x => ({t:`Pay ${x.n}, ${usd(x.bal)}`, d:x.d})), ...ends.filter(x => x.d <= 5).slice(0, 3).map(x => ({t:`Use ${x.t}`, d:x.d}))]};
+  },
+  async iron() {
+    const cl = !!S.apps?.iron, a = cl ? await appGet("iron", "/workouts") : LS("ironpulse_workouts_v2"), del = (cl ? await appGet("iron", "/deleted") : LS("ironpulse_deleted_v1")) || {}, rides = cl ? await appGet("iron", "/ride", "ironpulse_hub") : LS("ironpulse_hub_v1")?.ride; if (!a && !rides) return null;
+    const N = v => parseFloat(String(v ?? "").replace(/,/g, "")) || 0, W = asList(a).filter(w => !del[w.id] && (N(w.vol) > 0 || N(w.cardioMin) > 0 || N(w.dur) > 0)).concat(asList(rides).filter(x => !x.hist && !x.del && x.d).map(x => ({start:x.d + " " + (x.t || "12:00"), title:x.kind || "Indoor cycling"}))), D = w => String(w.start || "").slice(0, 10), L = W.filter(w => dayN(D(w)) !== null).sort((x, y) => String(y.start).localeCompare(String(x.start))), last = L[0]; if (!last) return null;
+    const td = dayN(isoD(Date.now())), mon = td - (new Date(td * 864e5).getUTCDay() + 6) % 7, days = Array.from({length:7}, (_, i) => L.some(w => dayN(D(w)) === mon + i)), wk = L.filter(w => dayN(D(w)) >= mon).length;
+    const H = {chest:72, lats:72, quads:72, hamstrings:72, glutes:72, lowerback:72, shoulders:48, traps:48, biceps:48, triceps:48, abductors:48, adductors:48, abs:36, obliques:36, calves:36}, nm = k => k === "lowerback" ? "lower back" : k, end = {}; for (const w of W) { const t = new Date(String(w.start).replace(" ", "T")).getTime(); if (isNaN(t)) continue; const hit = (k, f) => { if (H[k]) end[k] = Math.max(end[k] || 0, t + H[k] * f * 36e5); }; asList(w.prim).forEach(k => hit(k, 1)); asList(w.sec).forEach(k => hit(k, .6)); }
+    const rest = Object.keys(end).filter(k => end[k] > Date.now()), ago = -till(D(last));
+    return {day:isoD(Date.now()), big:ago === 0 ? "Trained today" : ago === 1 ? "Last trained yesterday" : `Last trained ${ago} days ago`, sub:clip(last.title || "", 40), week:days, today:td - mon, rows:[[`${plural(wk, "session")} this week`], [rest.length ? `Recovering: ${rest.slice(0, 3).map(nm).join(", ")}${rest.length > 3 ? ` and ${rest.length - 3} more` : ""}` : "Every muscle is ready to train"]], due:[]};
+  },
+  async stock() {
+    const v = S.apps?.stock ? await appGet("stock") : LS("pantrypulse_v2"); if (!v?.items) return null; const cold = {fridge_freezer:1, deep_freezer:1}, today = isoD(Date.now()), T = dayN(today), bad = []; let buy = 0;
+    for (const it of asList(v.items)) { if (!it.name) continue; const l = asList(it.lots).filter(x => x.qty > 0), left = l.reduce((n, x) => n + x.qty - (x.open ? 1 - x.open : 0), 0); if (!it.skip && left <= (it.low || .25)) buy++;
+      const low = it.name.toLowerCase(), k = KIND[it.kind] || Object.values(KIND).find(x => x.r?.test(low)) || {}; let w = null;
+      for (const x of l) { if (cold[x.loc]) continue; let end = null; const set = d => { if (d !== null && (end === null || d < end)) end = d; }, plus = (a, n) => { const d = dayN(a); return d === null || !n ? null : d + n; }; if (x.thawedAt) set(plus(x.thawedAt, k.t)); else if (x.useBy) set(dayN(x.useBy)); else set(plus(x.bought, x.loc === "fridge" ? k.f : k.p)); if (x.open && x.loc === "fridge" && k.o) set(plus(x.openedAt || x.bought, k.o)); if (end !== null && (w === null || end - T < w)) w = end - T; }
+      if (w !== null && w <= 3) bad.push({n:it.name, d:w}); }
+    for (const g of asList(v.goods)) if (g.name && !g.skip && (+g.qty || 0) <= (+g.low || 0)) buy++; buy += Object.keys(v.extra || {}).length; bad.sort((a, b) => a.d - b.d);
+    const care = asList(v.care).filter(t => t.name).map(t => { const b = asList(t.log).map(x => x.date).sort().at(-1) || t.start || today, e = +t.every || 1, at = t.per === "month" || t.per === "year" ? addMo(b, e * (t.per === "year" ? 12 : 1)) : new Date((dayN(b) + e * (t.per === "week" ? 7 : 1)) * 864e5).toISOString().slice(0, 10); return {n:t.name, d:till(at)}; }).filter(x => x.d !== null && x.d <= 7).sort((a, b) => a.d - b.d), say = d => d < 0 ? "check it" : d === 0 ? "use today" : d === 1 ? "use by tomorrow" : `${d} days left`, now = bad.filter(x => x.d >= 0);
+    return {big:now.length ? `${plural(now.length, "food")} to use soon` : "Nothing expiring soon", sub:bad.length > now.length ? `${bad.length - now.length} past the usual time` : "", rows:[...(now.length ? now : bad).slice(0, 3).map(x => [`${x.n}: ${say(x.d)}`, x.d <= 1 ? "warn" : ""]), ...(buy ? [[`${plural(buy, "thing")} on the shopping list`]] : [])], due:[...now.filter(x => x.d <= 1).slice(0, 3).map(x => ({t:`Use up: ${x.n}`, d:x.d})), ...care.slice(0, 2).map(x => ({t:x.n, d:x.d}))]};
+  },
+  async garage() {
+    let v; if (S.apps?.garage) { const [vehicles, services, fuelLogs, registrations, reminders] = await Promise.all(["vehicles", "services", "fuelLogs", "registrations", "reminders"].map(k => appGet("garage", "/" + k))); v = {vehicles, services, fuelLogs, registrations, reminders}; } else v = LS("my_garage_state_v1"); if (!v?.vehicles) return null;
+    const today = isoD(Date.now()), sv = asList(v.services), fu = asList(v.fuelLogs), cars = [], due = [];
+    for (const k of ["pilot", "crv"]) { const c = v.vehicles[k]; if (!c) continue; const nm = k === "pilot" ? "Pilot" : "CR-V", miles = +c.odometer || 0, pts = sv.concat(fu).filter(x => x.vehicle === k && x.kind !== "registration" && +x.odometer > 0 && dayN(x.date) !== null).map(x => [x.date.slice(0, 10), +x.odometer]).concat(c.inService ? [[c.inService, 0]] : [], c.odoDate ? [[c.odoDate, miles]] : []).sort((a, b) => a[0].localeCompare(b[0]) || a[1] - b[1]);
+      const at = d => { let a = null, b = null; for (const p of pts) if (p[0] <= d) a = p; else if (!b) b = p; return a && b ? a[1] + (b[1] - a[1]) * (dayN(d) - dayN(a[0])) / Math.max(1, dayN(b[0]) - dayN(a[0])) : a ? a[1] : b ? b[1] : miles; }, out = [];
+      for (const [id, label, h, x] of ZONES[k]) { const l = sv.filter(s => s.vehicle === k && asList(s.zones).includes(id)).sort((a, b) => String(b.date).localeCompare(String(a.date)))[0], lm = l ? +l.odometer || at(l.date) : 0, bd = l ? l.date.slice(0, 10) : c.inService || null; if (!l && !bd && !x?.mi && !h?.mi) continue;
+        const lim = q => q && {mi:q.mi ? lm + (!l && q.first ? q.first : q.mi) : null, date:q.mo && bd ? addMo(bd, q.mo) : null}, A = lim(h), B = lim(x) || A, past = q => !!q && ((q.mi && miles >= q.mi) || (q.date && today >= q.date)), nm2 = Math.min(B.mi || 1/0, A?.mi || 1/0), nd = [B.date, A?.date].filter(Boolean).sort()[0], near = (nm2 < 1/0 && nm2 - miles <= Math.max(1000, (x?.mi || 0) * .1)) || (nd && till(nd) <= 60);
+        const r = past(A) ? 0 : past(B) ? 1 : near ? 2 : 3; if (r < 3) out.push({r, label, mi:nm2 < 1/0 ? nm2 - miles : null, d:nd ? till(nd) : null}); }
+      const rc = k === "pilot" ? [/26V-?\s?721|\bTQA\b|\bKQB\b/i, 0] : [/26V-?\s?(366|663)|\bDOV\b/i, 1]; if (!sv.some(s => s.vehicle === k && rc[0].test(`${s.title} ${s.notes || ""}`))) out.push({r:rc[1], label:"Open recall, free fix", mi:null, d:null, rec:1});
+      out.sort((a, b) => a.r - b.r || (b.rec || 0) - (a.rec || 0) || (a.mi ?? 9e9) - (b.mi ?? 9e9)); const f = out[0], n = out.filter(x => x.r < 2).length;
+      cars.push({n:nm, m:miles, t:f ? f.label : "Nothing due", s:!f ? "On track" : f.rec ? "Book it" : f.r === 0 ? "Due now" : f.r === 1 ? "Recommended now" : f.mi !== null && f.mi > 0 ? `In ${Math.round(f.mi).toLocaleString()} mi` : f.d > 0 ? inDays(f.d) : "Coming up", r:f ? f.r : 3, more:Math.max(0, n - 1)}); if (f?.r === 0) due.push({t:`${nm}: ${f.label}`, d:null});
+      const g = asList(v.registrations).filter(x => x.vehicle === k).sort((a, b) => String(b.renewalDate).localeCompare(String(a.renewalDate)))[0], gd = till(g?.renewalDate); if (gd !== null && gd <= 30 && gd >= -45) due.push({t:`Renew ${nm} registration`, d:gd}); }
+    for (const x of asList(v.reminders)) { const d = till(x.date); if (d !== null && d <= 7 && d >= -30 && !x.done) due.push({t:x.title, d}); }
+    return cars.length ? {cars, big:"", sub:"", rows:[], due} : null;
+  },
+  async tv() {
+    const v = S.apps?.tv ? await appGet("tv", "/shows") : LS("neonstream_v2_shows"); if (!v) return null; const sh = asList(v), today = new Date(new Date().toDateString()).getTime(), P = x => { const n = dayN(x); if (n === null) return null; const d = new Date(n * 864e5); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()).getTime(); }, out = [], soon = [];
+    for (const x of sh) { if (!["watching", "completed"].includes(x.status) || /CANCELED|ENDED/.test(x.radar?.override?.code || "")) continue; const se = {}; let seen = 0, nx = null; asList(x.seasons).forEach((q, i) => { const n = +(q.seasonNumber || i + 1), o = se[n] ||= {air:0, first:1/0}; asList(q.episodes).forEach(e => { const w = e.watchedBy || {}, t = P(e.airdate); if (w.me || w.wife || w.together) seen = Math.max(seen, n); if (t === null) return; if (t <= today) { o.air++; o.first = Math.min(o.first, t); } else if (!nx || t < nx.t) nx = {t, n}; }); });
+      const rn = P(x.radar?.next?.airdate); if (rn !== null && rn >= today && (!nx || rn < nx.t)) nx = {t:rn, n:x.radar.next.season}; const f = seen ? Object.keys(se).map(Number).filter(n => n > seen && se[n].air && n > (x.radar?.dismissedSeason || 0) && se[n].first >= today - 400 * 864e5).sort((a, b) => a - b)[0] : 0;
+      if (f) out.push(`${x.title}: season ${f}`); else if (nx) soon.push({t:`${x.title}: ${se[nx.n]?.air ? "next episode" : `season ${nx.n}`}`, d:Math.round((nx.t - today) / 864e5)}); }
+    soon.sort((a, b) => a.d - b.d); const w = sh.filter(x => x.status === "watching").length;
+    return {big:out.length ? `${plural(out.length, "new season")} to watch` : soon.length ? "Coming up" : "No new seasons yet", sub:`${w} watching, ${sh.length} in the vault`, rows:[...out.slice(0, 2).map(t => [t, "good"]), ...soon.slice(0, 2).map(x => [`${x.t} ${inDays(x.d)}`])], due:[]};
+  },
+  async home() {
+    const w = S.apps?.home ? await appGet("home") : {payload:LS("homevault.v1")}; let v = w?.payload; if (typeof v === "string") v = JSON.parse(v); if (!v?.items) return null; const it = asList(v.items), val = it.reduce((n, x) => n + (+x.price || 0), 0), war = it.filter(x => x.warrantyType === "date").map(x => ({n:x.name, d:till(x.warrantyDate)})).filter(x => x.d !== null && x.d >= 0 && x.d <= 90).sort((a, b) => a.d - b.d), on = asList(v.renos).filter(x => x.status === "active");
+    return {big:plural(it.length, "item"), sub:val ? `${usd(val)} in total` : `${asList(v.rooms).length} rooms`, rows:[...on.slice(0, 1).map(x => { const t = asList(x.tasks); return [`${x.title}${t.length ? `: ${t.filter(q => q.done).length} of ${t.length} tasks done` : ""}`]; }), ...war.slice(0, 2).map(x => [`${x.n} warranty ends ${inDays(x.d)}`, "warn"])], due:war.filter(x => x.d <= 14).map(x => ({t:`${x.n} warranty ends`, d:x.d}))};
+  }
+};
+const KIND = {prepared:{f:4,z:180,t:3,r:/pizza|\bfries\b|mozzarella stick|nugget|samosa|dumpling|burrito|lasagna|paratha|hash ?brown|frozen meal/}, icecream:{z:60,r:/ice cream|sorbet|gelato|popsicle/}, leftover:{f:4,z:90,t:3,r:/leftover|cooked|curry|biryani|soup|stew/}, fish:{f:2,z:180,t:2,r:/\bfish\b|tilapia|\bcod\b|salmon|shrimp|tuna steak|halibut|seafood/}, staple:{r:/masala|cumin|turmeric|spice|\bdal\b|lentil|\brice\b|pasta|noodle|gnocchi|flour|sugar|splenda|sucralose|\boil\b|cereal|\boats?\b|\btea\b|coffee|cracker|\bchips?\b|peanut|almond|cashew|walnut|nutella|broth|chocolate|coconut milk|canned|\bcans?\b|cut green beans|\bwater\b|soda|\bsalt\b/}, deli:{f:14,o:4,z:45,t:3,r:/deli|lunch ?meat|salami|turkey slices|hot ?dog|hummus|bacon/}, poultry:{f:2,z:120,t:2,r:/chicken|turkey|ground|keema|mince|sausage/}, meat:{f:4,z:180,t:3,r:/beef|lamb|goat|steak|\bmeat\b|veal|roast/}, bread:{f:14,p:5,z:90,t:5,r:/bread|brioche|naan|bagel|baguette|\bbuns?\b|\brolls?\b|pita|roti|tortillas?\b/}, bakery:{f:14,p:10,z:90,t:5,r:/brownie|cookie|muffin|croissant|\bcake\b|donut/}, dessert:{f:7,z:60,t:3,r:/cr[eè]me br|custard|pudding|cheesecake|tiramisu/}, jar:{f:60,o:60,r:/paste|sauce|mayo|olives|pickle|ketchup|mustard|\bjam\b|jelly|salsa|dressing|chutney|achar|syrup|shan ginger/}, tofu:{f:14,o:4,z:120,t:3,r:/tofu|paneer/}, eggs:{f:35,r:/\beggs?\b/}, softcheese:{f:14,o:10,z:60,t:7,r:/cream cheese|boursin|\bbrie\b|ricotta|cottage|feta|fresh mozz/}, cheese:{f:60,o:28,z:180,t:21,r:/cheese|gouda|cheddar|swiss|stilton|parmesan|gruyere|mozzarella/}, longmilk:{f:30,o:7,z:60,t:4,r:/organic.*milk|half ?(&|and|n)? ?half|creamer|lactaid|fairlife/}, milk:{f:10,o:7,z:60,t:4,r:/milk|\bcream\b/}, yogurt:{f:14,o:7,z:45,t:4,r:/yogh?urt|kefir/}, butter:{f:60,o:60,z:240,t:30,r:/butter|ghee/}, juice:{f:21,o:7,z:240,t:7,r:/juice|lemonade/}, berries:{f:4,p:1,z:270,t:1,r:/berry|berries|cherry|cherries/}, apples:{f:28,p:21,z:240,t:2,r:/\bapples?\b/}, citrus:{f:21,p:7,z:120,t:2,r:/lemon|\blimes?\b|orange|clementine|mandarin|grapefruit/}, fruit:{f:7,p:3,z:240,t:2,r:/grape|peach|plum|\bpears?\b|melon|nectarine|pineapple|kiwi/}, softfruit:{f:4,p:4,z:240,t:2,r:/banana|avocado|mango|papaya/}, tomato:{f:7,p:7,r:/tomato/}, potato:{f:45,p:45,r:/potato|\byams?\b/}, onion:{f:28,p:28,r:/onion|garlic|shallot/}, root:{f:14,p:7,z:270,t:3,r:/ginger|carrot|beet|radish|turnip/}, greens:{f:5,p:1,z:270,t:1,r:/spinach|lettuce|salad|kale|cilantro|parsley|\bmint\b|methi|arugula|herb/}, veg:{f:7,z:270,t:2,r:/chill?i|pepper|broccoli|cucumber|zucchini|\bpeas\b|beans|okra|bh?indi|cauliflower|cabbage|celery|mushroom|\bcorn\b|eggplant|vegetable|jalape/}, other:{r:/$^/}};
+const ZONES = {pilot:[["oil","Engine oil & filter",{ mi: 7500, mo: 12 },{ mi: 5000 }], ["tires","Tire rotation & pressure",{ mi: 7500 },{ mi: 7500 }], ["inspection","Multi-point & salt inspection",{ mi: 15000 },{ mi: 15000, mo: 12 }], ["filters","Engine air & cabin filters",{ mi: 30000 },{ mi: 30000 }], ["trans","Transmission & transfer fluid",{ mi: 45000 },{ mi: 40000 }], ["diff","Rear differential fluid",{ mi: 45000 },{ mi: 40000 }], ["brake_fluid","Brake fluid flush",{ mo: 36 },{ mo: 36 }], ["timing","Timing belt, water pump & plugs",{ mi: 105000 },{ mi: 100000 }], ["coolant","Engine coolant",{ mi: 60000, first: 120000 },{ mi: 60000, first: 110000 }], ["undercoat","Winter undercoating",null,{ mo: 12 }], ["battery","12V battery test",null,{ mi: 30000, mo: 24 }]], crv:[["oil","Engine oil & filter",{ mi: 7500, mo: 12 },{ mi: 5000 }], ["tires","Tire rotation & pressure",{ mi: 7500 },{ mi: 7500 }], ["inspection","Multi-point & salt inspection",{ mi: 15000 },{ mi: 15000, mo: 12 }], ["filters","Engine air & cabin filters",{ mi: 30000 },{ mi: 30000 }], ["trans","e-CVT fluid",{ mi: 60000 },{ mi: 50000 }], ["diff","Rear differential fluid",{ mi: 30000 },{ mi: 30000, first: 15000 }], ["brake_fluid","Brake fluid flush",{ mo: 36 },{ mo: 36 }], ["timing","Spark plugs",{ mi: 105000 },{ mi: 100000 }], ["coolant","Engine & hybrid coolant",{ mi: 60000, first: 120000 },{ mi: 60000 }], ["undercoat","Winter undercoating",null,{ mo: 12, mi: 15000 }], ["battery","12V & hybrid battery check",null,{ mi: 30000, mo: 24 }], ["warranty","Warranty record check",null,{ mi: 150000 }]]};
+let AP = {}, apBusy = null;
+const inHub = () => { const o = S.appSet || {}, l = APPS.concat((o.links || []).map(x => ({...x, link:1, own:1}))), at = i => { const n = (o.order || []).indexOf(i); return n < 0 ? 99 : n; }; return l.map((a, i) => [a, i]).sort((x, y) => at(x[0].id) - at(y[0].id) || x[1] - y[1]).map(x => x[0]); };
+const hidden = id => (S.appSet?.hide || []).includes(id);
+function readApps(force) {
+  return apBusy ||= (async () => {
+    try { await findApps(); await Promise.all(inHub().filter(a => READ[a.id] && !hidden(a.id)).map(async a => { const c = AP[a.id]; if (!force && c && !c.err && Date.now() - c.t < a.ttl * 6e4 && (!c.v?.day || c.v.day === isoD(Date.now()))) return; try { AP[a.id] = {t:Date.now(), v:await READ[a.id]()}; } catch (x) { AP[a.id] = {...c, t:c?.t || 0, err:x.message === "timeout" || x instanceof TypeError ? "Couldn't reach this app's data. Showing the last numbers." : x.message}; } if (view() === "apps" && !typing()) route(); })); store("kv", "readwrite").put(JSON.parse(JSON.stringify(AP)), "apps"); }
+    finally { apBusy = null; if (["apps", "home"].includes(view()) && !typing()) route(); }
+  })();
+}
+const appUrl = a => /^https:\/\//.test(a.url) ? a.url : HOST + a.url;
+const appDue = () => inHub().filter(a => !hidden(a.id)).flatMap(a => (AP[a.id]?.v?.due || []).map(x => ({...x, a}))).sort((x, y) => (x.d ?? -.5) - (y.d ?? -.5));
+const dueRow = x => `<a class="dueR" href="${esc(appUrl(x.a))}" target="_blank" rel="noopener" style="--c:${x.a.c}"><span>${x.a.e}</span><b>${esc(x.t)}</b><em class="${x.d === null || x.d <= 1 ? "hot" : ""}">${x.d === null ? "now" : x.d < 0 ? "overdue" : inDays(x.d)}</em></a>`;
+function widget(a) {
+  const c = AP[a.id], v = c?.v; let b;
+  if (!v) b = `<p class="wn">${c?.err ? esc(c.err) : c ? "Not connected yet. Open this app once in this browser, then press Refresh here." : "Loading…"}</p>`;
+  else if (a.id === "garage") b = `<div class="cars">${v.cars.map(x => `<div class="r${x.r}"><b>${x.n}</b><small>${num(x.m)} mi</small><span>${esc(x.t)}</span><em>${esc(x.s)}${x.more ? `, ${x.more} more` : ""}</em></div>`).join("")}</div>`;
+  else b = `<strong>${esc(v.big)}</strong>${v.sub ? `<small>${esc(v.sub)}</small>` : ""}${v.dots ? `<div class="pr">${["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"].map((n, i) => `<span class="p-${v.dots[i] || "open"}"><i>${{yes:"✓", late:"✓", no:"–"}[v.dots[i]] || ""}</i>${n}</span>`).join("")}</div>` : ""}${v.week ? `<div class="wk" aria-hidden="true">${v.week.map((x, i) => `<i class="${x ? "on" : ""} ${i === v.today ? "td" : ""}">${"MTWTFSS"[i]}</i>`).join("")}</div>` : ""}${v.rows.length ? `<ul>${v.rows.map(([t, k]) => `<li class="${k || ""}">${esc(t)}</li>`).join("")}</ul>` : ""}`;
+  return `<a class="wg ${a.wide ? "wide" : ""}" style="--c:${a.c}" href="${esc(appUrl(a))}" target="_blank" rel="noopener"><span class="wh"><i>${a.e}</i>${esc(a.name)}</span>${b}${v && c.err ? '<p class="wn">Showing the last numbers</p>' : ""}</a>`;
+}
+function vApps() {
+  const l = inHub().filter(a => !hidden(a.id)), due = appDue(), ts = Object.values(AP).map(x => x.t).filter(Boolean);
+  return top_("Apps") + `<div class="wrap"><div class="status"><span class="dot ${apBusy ? "run" : ts.length ? "" : "off"}"></span><span style="flex:1">${apBusy ? "Reading your apps" : ts.length ? `Updated ${ago(Math.max(...ts))}` : "Not read yet"}</span><button class="link" data-a="apref">Refresh</button></div>
+  ${due.length ? `<section class="need"><h2>Needs attention</h2>${due.slice(0, 6).map(dueRow).join("")}</section>` : ""}
+  <div class="wgs">${l.filter(a => !a.link).map(widget).join("")}</div>${l.some(a => a.link) ? `<div class="lnk">${l.filter(a => a.link).map(a => `<a href="${esc(appUrl(a))}" target="_blank" rel="noopener" style="--c:${a.c}"><i>${esc(a.e)}</i>${esc(a.name)}</a>`).join("")}</div>` : ""}
+  <div class="btns"><button class="btn q" data-a="aparr">Arrange</button><button class="btn q" data-a="apadd">Add an app</button></div><p class="hint">Amazigh only reads these apps. It never changes them.</p></div>`;
+}
+function arrange() { const l = inHub(); sheet(`<h2>Arrange apps</h2>${l.map((a, i) => `<div class="arr"><span>${esc(a.e)}</span><b>${esc(a.name)}</b><button class="icn" data-a="apmv" data-id="${esc(a.id)}" data-n="-1" ${i ? "" : "disabled"} aria-label="Move ${esc(a.name)} up">${I('<path d="M6 15l6-6 6 6"/>')}</button><button class="icn" data-a="apmv" data-id="${esc(a.id)}" data-n="1" ${i < l.length - 1 ? "" : "disabled"} aria-label="Move ${esc(a.name)} down">${I('<path d="M6 9l6 6 6-6"/>')}</button><button class="link" data-a="${a.own ? "apdel" : "aphide"}" data-id="${esc(a.id)}">${a.own ? "Remove" : hidden(a.id) ? "Show" : "Hide"}</button></div>`).join("")}<div class="btns"><button class="btn" data-a="close">Done</button></div>`); }
+const setAp = async o => { await saveS({appSet:{...(S.appSet || {}), ...o}}); queuePush(); route(); };
+
 /* ---------- search and recall ---------- */
 const MON = ["january","february","march","april","may","june","july","august","september","october","november","december"];
 function when(q) {
@@ -927,7 +1080,7 @@ function md(t, src) {
 /* ---------- views ---------- */
 const view = () => (location.hash.slice(1) || "home").split("/")[0];
 const typing = () => /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || $("#dlg").open;
-const TABS = [["home","Home"],["journal","Journal"],["chat","Chat"],["story","Story"],["sections","Sections"],["memory","Memory"]];
+const TABS = [["home","Home"],["apps","Apps"],["chat","Chat"],["journal","Journal"],["story","Story"]];
 const runs = {};
 function setRun(k, m) { if (m) runs[k] = m; else delete runs[k]; const s = $("#stat"); if (s) s.innerHTML = statusLine(); const d = $("#drvstat"); if (d) d.innerHTML = driveLine(); const g = $("#grow"); if (g) g.innerHTML = growLine(); }
 function statusLine() {
@@ -939,6 +1092,7 @@ function statusLine() {
 }
 const driveLine = () => runs.drive ? `<span class="dot run"></span><span>${esc(runs.drive)}</span>` : S.driveErr ? `<span class="dot err"></span><span>${esc(S.driveErr)}</span>` : !S.scriptUrl ? `<span class="dot off"></span><span>Not set up yet</span>` : !S.lastDrive ? `<span class="dot off"></span><span>Not checked yet</span>` : S.driveFiles ? `<span class="dot"></span><span>Working. Checked ${ago(S.lastDrive)}. Newest export: ${dfmt(S.driveNewest)}</span>` : `<span class="dot off"></span><span>Connected, but no export is in your Drive yet. Google can take a few hours to make the first one.</span>`;
 const top_ = (t, {back, extra = "", gear = true} = {}) => `<header class="top"><div class="wrap"><div class="row">${back ? `<button class="icn" style="margin:0 -4px 0 -12px" data-a="back" aria-label="Back">${ICON.back}</button>` : ""}<h1>${esc(t)}</h1>${gear ? `<a class="icn" href="#settings" aria-label="Settings">${ICON.gear}</a>` : ""}</div>${extra}</div></header>`;
+const jseg = on => `<div class="seg">${[["journal", "Chats"], ["sections", "Sections"], ["memory", "Memory"]].map(([k, t]) => `<button data-a="go" data-to="${k}" aria-pressed="${on === k}">${t}</button>`).join("")}</div>`;
 const row = e => { const s = secOf(e); return `<button class="ent" style="--c:${s.c}" data-a="open" data-id="${esc(e.id)}"><span class="tx"><strong>${esc(e.title)}</strong>${e.sum ? `<span class="s">${esc(e.sum)}</span>` : ""}<span class="m"><span>${s.e} ${esc(s.name)}</span><span>${SRC[e.src] || "Other"}</span><span>${dfmt(e.t1)}</span></span></span>${e.pin ? `<span class="pin" aria-label="Pinned">${I('<path d="M12 3l2.600 5.600 6 .7-4.500 4.100 1.200 6L12 16.400 6.700 19.400l1.200-6L3.400 9.300l6-.7z"/>', "currentColor")}</span>` : ""}</button>`; };
 function record() {
   const l = all(); if (l.length < 3) return ""; const now = new Date(), ms = []; const first = new Date(Math.min(...l.map(e => e.t1))), span = Math.min(24, Math.max(6, (now.getFullYear() - first.getFullYear()) * 12 + now.getMonth() - first.getMonth() + 1));
@@ -952,10 +1106,11 @@ const setupSteps = () => [
   ["drive", !!S.lastDrive && !S.driveErr, "Turn on automatic Gemini sync", "Set it up once. Your Gemini history then arrives by itself."],
   ["import", all().some(e => e.src === "claude" || e.src === "copilot"), "Bring in Claude and Copilot", "Optional. One export from each covers your past chats."]];
 function vHome() {
-  const l = all(), st = setupSteps(), pins = l.filter(e => e.pin).slice(0, 5), td = l.flatMap(e => e.todos.map((t, i) => ({t, i, e}))).filter(x => !x.t.d).slice(0, 3);
+  const l = all(), nd = appDue(), st = setupSteps(), pins = l.filter(e => e.pin).slice(0, 5), td = l.flatMap(e => e.todos.map((t, i) => ({t, i, e}))).filter(x => !x.t.d).slice(0, 3);
   return top_(NAME, {extra:`<form class="ask" data-f="home"><input name="q" placeholder="Ask your journal anything" aria-label="Ask your journal" autocomplete="off" enterkeyhint="go"><button class="go" aria-label="Ask">${ICON.send}</button></form>${record()}`}) +
   `<div class="wrap"><div class="status" id="stat" role="status">${statusLine()}</div>` +
   (st.slice(0, 3).some(s => !s[1]) ? `<section class="setup"><h2>Set up once, then forget it</h2>${st.map((s, i) => `<button class="step ${s[1] ? "done" : ""}" data-a="go" data-to="settings/${s[0]}"><span class="n">${s[1] ? "✓" : i + 1}</span><span><b>${s[2]}</b><span>${s[3]}</span></span></button>`).join("")}</section>` : "") +
+  (nd.length ? `<section class="need"><h2>Needs attention</h2>${nd.slice(0, 3).map(dueRow).join("")}${nd.length > 3 ? `<a class="dueR" href="#apps"><b>See ${nd.length - 3} more in Apps</b></a>` : ""}</section>` : "") +
   (td.length ? `<section class="block"><div class="hrow"><h2>To do</h2><a class="link" href="#memory/todos">See all</a></div>${td.map(todoRow).join("")}</section>` : "") +
   (pins.length ? `<section class="block"><h2>Pinned</h2><div class="list">${pins.map(row).join("")}</div></section>` : "") +
   (l.length ? `<section class="block"><div class="hrow"><h2>Pick up where you left off</h2><a class="link" href="#journal">See all</a></div><div class="list" style="margin-top:0">${l.slice(0, 6).map(row).join("")}</div></section>` : "") + `<div class="btns"><button class="btn q" data-a="paste">Save a chat by hand</button></div></div>`;
@@ -970,7 +1125,7 @@ function jList() {
 }
 function vJournal() {
   const c = (k, v, t) => `<button class="chip" data-a="filt" data-k="${k}" data-v="${v}" aria-pressed="${J[k] === v}">${t}</button>`, has = new Set(all().map(e => e.src)), ms = [...new Set(all().map(e => monKey(e.t1)))];
-  return top_("Journal", {extra:`<div class="ask"><input id="jq" type="search" value="${esc(J.q)}" placeholder="Search every chat" aria-label="Search every chat" autocomplete="off" enterkeyhint="search"></div>`}) +
+  return top_("Journal", {extra:jseg("journal") + `<div class="ask"><input id="jq" type="search" value="${esc(J.q)}" placeholder="Search every chat" aria-label="Search every chat" autocomplete="off" enterkeyhint="search"></div>`}) +
   `<div class="wrap"><div class="chips">${c("g", "p", "Personal")}${c("g", "b", "Business")}${Object.keys(SRC).filter(s => has.has(s)).map(s => c("src", s, s === "hub" ? "Chats here" : SRC[s])).join("")}</div>${ms.length ? `<select class="field" id="jm" aria-label="Month"><option value="">All months</option>${ms.map(m => `<option value="${m}" ${J.m === m ? "selected" : ""}>${dfmt(m + "-02T12:00", {month:"long", year:"numeric"})}</option>`).join("")}</select>` : ""}<div id="jl">${jList()}</div></div>`;
 }
 function vSections(id) {
@@ -978,13 +1133,13 @@ function vSections(id) {
   if (id && secMap[id]) { const s = secMap[id], x = l.filter(e => e.sec === id), f = x.flatMap(e => e.facts.map((t, i) => ({t, i, e}))); return top_(`${s.e} ${s.name}`, {back:1}) + `<div class="wrap"><div class="btns">${x.length ? `<button class="btn" data-a="ctxsec" data-id="${esc(id)}">Copy context</button>` : ""}${s.own ? `<button class="btn d" data-a="delsec" data-id="${esc(id)}">Delete section</button>` : ""}</div>${x.length ? '<p class="hint">Paste it into any AI so it knows your background on this.</p>' : ""}${f.length ? `<section class="block"><h2>What it knows</h2>${f.slice(0, 5).map(factRow).join("")}</section>` : ""}<section class="block"><h2>${plural(x.length, "chat")}</h2><div class="list">${x.slice(0, J.lim).map(row).join("") || '<p class="empty">Nothing filed here yet. Open any chat to move it here.</p>'}</div>${x.length > J.lim ? `<div class="btns"><button class="btn q" data-a="more">Show more</button></div>` : ""}</section></div>`; }
   const n = {}; for (const e of l) n[secOf(e).id] = (n[secOf(e).id] || 0) + 1;
   const grid = g => secs().filter(s => s.g === g).map(s => `<button class="sec" style="--c:${s.c}" data-a="go" data-to="sections/${esc(s.id)}"><span class="e">${s.e}</span><b>${esc(s.name)}</b><small>${n[s.id] ? plural(n[s.id], "chat") : "Empty"}</small></button>`).join("") + `<button class="sec add" data-a="addsec" data-g="${g}">Add a section</button>`;
-  return top_("Sections") + `<div class="wrap"><section class="block"><h2>Personal</h2><div class="secs">${grid("p")}</div></section><section class="block"><h2>Business</h2><div class="secs">${grid("b")}</div></section></div>`;
+  return top_("Journal", {extra:jseg("sections")}) + `<div class="wrap"><section class="block"><h2>Personal</h2><div class="secs">${grid("p")}</div></section><section class="block"><h2>Business</h2><div class="secs">${grid("b")}</div></section></div>`;
 }
 const factRow = ({t, i, e}) => `<div class="fact" style="--c:${secOf(e).c}"><div><span class="x">${esc(t.x)}</span><button class="from" data-a="open" data-id="${esc(e.id)}">${secOf(e).e} ${dfmt(e.t1)}, ${esc(clip(e.title, 44))}</button></div><button class="icn ${t.pin ? "on" : ""}" data-a="factpin" data-id="${esc(e.id)}" data-i="${i}" aria-pressed="${!!t.pin}" aria-label="Always tell the AI this">${ICON.pin}</button><button class="icn" data-a="factdel" data-id="${esc(e.id)}" data-i="${i}" aria-label="Remove">${ICON.x}</button></div>`;
 const todoRow = ({t, i, e}) => `<div class="fact ${t.d ? "dn" : ""}" style="--c:${secOf(e).c}"><button class="chk" role="checkbox" aria-checked="${!!t.d}" aria-label="${esc(clip(t.x, 80))}" data-a="todo" data-id="${esc(e.id)}" data-i="${i}">${t.d ? ICON.check : ""}</button><div><span class="x">${esc(t.x)}</span><button class="from" data-a="open" data-id="${esc(e.id)}">${dfmt(e.t1)}, ${esc(clip(e.title, 44))}</button></div><button class="icn" data-a="tododel" data-id="${esc(e.id)}" data-i="${i}" aria-label="Remove">${ICON.x}</button></div>`;
 function vMemory(tab) {
   const td = tab === "todos", l = all(), xs = td ? l.flatMap(e => e.todos.map((t, i) => ({t, i, e}))).sort((a, b) => !!a.t.d - !!b.t.d) : l.flatMap(e => e.facts.map((t, i) => ({t, i, e}))).sort((a, b) => !!b.t.pin - !!a.t.pin);
-  return top_("Memory", {extra:`<div class="seg"><button data-a="go" data-to="memory" aria-pressed="${!td}">Facts</button><button data-a="go" data-to="memory/todos" aria-pressed="${td}">To do</button></div>`}) + `<div class="wrap"><p class="hint" style="margin-top:14px">${td ? "Things you said you'd do in the last 30 days." : "Things you've told your AIs. Star one and every chat here will know it."}</p>${xs.slice(0, J.lim).map(td ? todoRow : factRow).join("") || `<p class="empty">${td ? "No to-dos yet." : "No facts yet. They appear as chats are sorted, or you can add one."}</p>`}${xs.length > J.lim ? `<div class="btns"><button class="btn q" data-a="more">Show more</button></div>` : ""}${td ? "" : `<div class="btns"><button class="btn" data-a="addfact">Add a fact</button></div>`}</div>`;
+  return top_("Journal", {extra:jseg("memory") + `<div class="seg"><button data-a="go" data-to="memory" aria-pressed="${!td}">Facts</button><button data-a="go" data-to="memory/todos" aria-pressed="${td}">To do</button></div>`}) + `<div class="wrap"><p class="hint" style="margin-top:14px">${td ? "Things you said you'd do in the last 30 days." : "Things you've told your AIs. Star one and every chat here will know it."}</p>${xs.slice(0, J.lim).map(td ? todoRow : factRow).join("") || `<p class="empty">${td ? "No to-dos yet." : "No facts yet. They appear as chats are sorted, or you can add one."}</p>`}${xs.length > J.lim ? `<div class="btns"><button class="btn q" data-a="more">Show more</button></div>` : ""}${td ? "" : `<div class="btns"><button class="btn" data-a="addfact">Add a fact</button></div>`}</div>`;
 }
 const growLine = () => runs.story ? `<span class="dot run"></span><span>${esc(runs.story)}</span>` : growErr ? `<span class="dot err"></span><span>${esc(growErr)}</span>` : T.on ? `<span class="dot"></span><span>${plural(T.threads.filter(t => !t.gone).length, "thread")}, ${plural(Object.keys(T.months).length, "month")} read. Grows as new chats arrive.</span>` : "";
 const wrapName = s => { const o = [""]; for (const w of s.split(" ")) { if (o.at(-1) && (o.at(-1) + " " + w).length > 17 && o.length < 2) o.push(w); else o[o.length - 1] = (o.at(-1) + " " + w).trim(); } return o.map(x => clip(x, 19)); };
@@ -1069,8 +1224,9 @@ function route() {
   const h = location.hash.slice(1) || "home", [v, ...r] = h.split("/"), arg = decodeURIComponent(r.join("/")), moved = h !== lastHash, y = scrollY;
   if (moved && lastHash !== null) { J.lim = 60; bodyLim = 30; if ($("#dlg").open) $("#dlg").close(); } if (moved) lastHash = h;
   const active = document.activeElement?.id, open = [...document.querySelectorAll("details[open]")].map(x => x.id), vals = !moved ? [...document.querySelectorAll("#app input[id],#app textarea[id]")].map(x => [x.id, x.value]) : [];
-  $("#app").innerHTML = ({home:vHome, journal:vJournal, chat:vChat, sections:() => vSections(arg), memory:() => vMemory(arg), settings:() => vSettings(arg), e:() => vEntry(arg), story:() => vStory(arg), t:() => vThread(arg)}[v] || vHome)();
-  $("#tabs").innerHTML = TABS.map(([k, t]) => `<a href="#${k}" ${v === k ? 'aria-current="page"' : ""}>${ICON[k]}<span>${t}</span></a>`).join("");
+  $("#app").innerHTML = ({home:vHome, journal:vJournal, chat:vChat, sections:() => vSections(arg), memory:() => vMemory(arg), settings:() => vSettings(arg), e:() => vEntry(arg), apps:vApps, story:() => vStory(arg), t:() => vThread(arg)}[v] || vHome)();
+  $("#tabs").innerHTML = TABS.map(([k, t]) => `<a href="#${k}" ${v === k || (k === "journal" && ["sections", "memory", "e"].includes(v)) || (k === "story" && v === "t") ? 'aria-current="page"' : ""}>${ICON[k]}<span>${t}</span></a>`).join("");
+  if (moved && ["apps", "home"].includes(v)) readApps();
   if (v === "chat") drawChat(moved); if (v === "e") drawBody(arg);
   if (moved) { if (v === "settings" && arg) $("#set-" + CSS.escape(arg))?.scrollIntoView(); else if (v !== "chat") scrollTo(0, 0); }
   else { open.forEach(i => { const x = document.getElementById(i); if (x) x.open = true; }); vals.forEach(([i, x]) => { const el = document.getElementById(i); if (el && x) el.value = x; }); if (active) document.getElementById(active)?.focus({preventScroll:true}); scrollTo(0, y); }
@@ -1109,6 +1265,8 @@ const A = {
   signout() { F.signOut(F.auth); }, syncnow() { cloud(true).then(() => { route(); toast(fbErr || "Synced"); }); }, copyrules() { copy(RULES, "Rules copied"); },
   async copyscript() { if (!S.scriptKey) await saveS({scriptKey:newKey()}); copy(scriptText(), "Script copied"); },
   async savedrive() { const u = $("#su").value.trim(); if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)) return toast("The link should start with https://script.google.com and end in /exec"); if (!S.scriptKey) return toast("Copy the script first, so the hub and script share a key"); await saveS({scriptUrl:u, driveErr:""}); queuePush(); const n = await pullDrive(true); route(); if (!S.driveErr) { toast(n ? `${plural(n, "Gemini chat")} added` : S.driveFiles ? "Connected. Nothing new to add." : "Connected. Waiting for Google's first export."); fileWithAi(); } },
+  apref() { readApps(true); route(); }, aparr() { arrange(); }, async apmv(d) { const o = inHub().map(a => a.id), i = o.indexOf(d.id), j = i + +d.n; [o[i], o[j]] = [o[j], o[i]]; await setAp({order:o}); arrange(); }, async aphide(d) { const h = S.appSet?.hide || []; await setAp({hide:h.includes(d.id) ? h.filter(x => x !== d.id) : [...h, d.id]}); arrange(); readApps(); }, async apdel(d) { await setAp({links:(S.appSet?.links || []).filter(x => x.id !== d.id)}); arrange(); },
+  apadd() { askText("Add an app", "Name", "", "Add app", async v => { let u; try { u = new URL($("#au").value.trim()); } catch {} if (u?.protocol !== "https:") { toast("The link should start with https://"); throw 0; } await setAp({links:[...(S.appSet?.links || []), {id:"l" + hash(u.href).slice(0, 7), name:clip(v, 30), url:u.href, e:clip($("#ae").value.trim(), 8) || "🔗", c:"#50706D"}]}); }, `<label class="l" for="au">Link</label><input class="field" id="au" type="url" placeholder="https://" autocomplete="off" required><label class="l" for="ae">Emoji</label><input class="field" id="ae" placeholder="🔗" maxlength="8"><p class="hint">It opens from here. Live numbers need a widget built for that app.</p>`); },
   treeall() { treeAll = !treeAll; route(); }, async growon() { await saveT({on:true}); route(); grow_(); }, meagain() { grow_(true); route(); },
   skip(d) { saveT({skip:T.skip.includes(d.id) ? T.skip.filter(x => x !== d.id) : [...T.skip, d.id]}); queuePush(); route(); },
   rewrite() { confirmSheet("Rewrite your story?", "Every chapter, the tree and your portrait are written again without the sections you left out. Your Sounds like me and Not me answers stay.", "Rewrite story", async () => { if (growing) return toast("Wait for the current reading to finish"); await saveT({threads:[], months:{}, me:null, past:[]}); route(); grow_(); }); },
@@ -1130,18 +1288,18 @@ document.addEventListener("click", ev => { const b = ev.target.closest("[data-a]
 document.addEventListener("submit", async ev => { const f = ev.target.dataset.f; if (!f) return; ev.preventDefault();
   if (f === "home") { const q = ev.target.q.value.trim(); if (chat.busy) return toast("Wait for the current answer to finish"); chat = {id:null, turns:[], mode:"ask", busy:false, draft:""}; location.hash = "chat"; if (q) setTimeout(() => send(q), 30); }
   if (f === "chat") { if (chat.busy) return ctl?.abort(); const q = $("#cq").value; $("#cq").value = ""; send(q); }
-  if (f === "sheet") { const v = $("#sx")?.value.trim(); if ($("#sx") && !v) return; const fn = sheetFn; await fn(v); if ($("#dlg").open) $("#dlg").close(); }
+  if (f === "sheet") { const v = $("#sx")?.value.trim(); if ($("#sx") && !v) return; const fn = sheetFn; try { await fn(v); } catch (x) { if (x === 0) return; throw x; } if ($("#dlg").open) $("#dlg").close(); }
   if (f === "paste") { const t = $("#pt").value.trim(), src = $("#ps").value; if (!t) return; const now = Date.now(), e = blank("m" + now.toString(36), src, t.split("\n").find(x => x.trim()) || t, now); e.keys = []; await commit([{e, turns:[["u", t, now]]}]); $("#dlg").close(); route(); toast("Chat saved"); fileWithAi(); }
 });
 let jt; document.addEventListener("input", ev => { const t = ev.target; if (t.id === "jq") { J.q = t.value; J.lim = 60; clearTimeout(jt); jt = setTimeout(() => { const l = $("#jl"); if (l) l.innerHTML = jList(); }, 160); } if (t.id === "cq") { grow(t); chat.draft = t.value; } });
 document.addEventListener("change", ev => { const t = ev.target; if (t.id === "jm") { J.m = t.value; J.lim = 60; $("#jl").innerHTML = jList(); } if (t.id === "esec") upd(t.dataset.id, e => { e.sec = t.value; e.by = "me"; }).then(() => toast("Moved to " + secMap[t.value].name)); if (t.dataset.k && t.value.trim()) { saveS({[t.dataset.k]:t.value.trim()}); queuePush(); } if (t.id === "file" && t.files.length) importFiles([...t.files]); });
 document.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches?.("g[data-a]")) { ev.preventDefault(); A[ev.target.dataset.a](ev.target.dataset, ev.target); } if (ev.target.id === "cq" && ev.key === "Enter" && !ev.shiftKey && !ev.isComposing && matchMedia("(pointer:fine)").matches) { ev.preventDefault(); ev.target.form.requestSubmit(); } });
-let hidAt = 0; document.addEventListener("visibilitychange", () => { if (document.hidden) hidAt = Date.now(); else { if (Date.now() - hidAt > 5 * 6e4) lock(); auto(); } });
+let hidAt = 0; document.addEventListener("visibilitychange", () => { if (document.hidden) hidAt = Date.now(); else { if (Date.now() - hidAt > 5 * 6e4) lock(); auto(); if (["apps", "home"].includes(view())) readApps(); } });
 addEventListener("hashchange", route); addEventListener("online", () => auto(true));
 
 (async () => {
   try { db = await openDb(); } catch { $("#app").innerHTML = top_(NAME, {gear:false}) + `<div class="wrap"><p class="empty">This browser is blocking storage. Turn off private browsing and reload.</p></div>`; return; }
-  S = {...DEF, ...(await req(store("kv").get("settings")) || {})}; buildSecs(); T = {...newStory(), ...(await req(store("kv").get("story")) || {})}; for (const e of await req(store("entries").getAll())) E.set(e.id, e);
+  S = {...DEF, ...(await req(store("kv").get("settings")) || {})}; buildSecs(); AP = await req(store("kv").get("apps")) || {}; T = {...newStory(), ...(await req(store("kv").get("story")) || {})}; for (const e of await req(store("entries").getAll())) E.set(e.id, e);
   const c = document.createElement("canvas"); c.width = c.height = 180; const x = c.getContext("2d"); x.fillStyle = "#0B5F5B"; x.fillRect(0, 0, 180, 180); [[38, 62, "#57C7B8"], [62, 96, "#F6B72C"], [86, 48, "#57C7B8"], [110, 78, "#F6B72C"], [134, 108, "#57C7B8"]].forEach(([a, h, f]) => { x.fillStyle = f; x.fillRect(a - 4, 142 - h, 16, h); });
   for (const r of ["icon", "apple-touch-icon"]) { const l = document.createElement("link"); l.rel = r; l.href = c.toDataURL(); document.head.append(l); }
   route(); lock(); navigator.storage?.persist?.(); await fbInit(); if (!fbConfig() || !F) auto(); else setTimeout(() => { if (!user) auto(); }, 4000);
