@@ -847,7 +847,7 @@ const APPS = [
   {id:"noor", name:"NoorPulse", url:"Noor-Pulse/", e:"🕌", c:"#0E8A5F", wide:1, ttl:10},
   {id:"perk", name:"PerkPulse", url:"perkpulse/", e:"💳", c:"#4F46C8", wide:1, ttl:30},
   {id:"iron", name:"IronPulse", url:"ironpulse/", e:"💪", c:"#0E7C9A", ttl:30},
-  {id:"stock", name:"PantryPulse", url:"StockPulse/", e:"🥕", c:"#C2500A", ttl:30},
+  {id:"stock", name:"Barakah", url:"StockPulse/", e:"🌿", c:"#C2500A", ttl:30},
   {id:"garage", name:"My Garage", url:"GaragePulse/", e:"🚙", c:"#34607F", wide:1, ttl:60},
   {id:"tv", name:"RSTstream", url:"tv-tracker/", e:"📺", c:"#B5247F", ttl:720},
   {id:"home", name:"HomeVault", url:"Home-Inventory/", e:"🏡", c:"#8A5A00", ttl:120},
@@ -873,7 +873,9 @@ async function findApps() {
   const live = async (id, k) => { try { return !(await appGet(id, "/moved", null, {k})); } catch { return true; } }, base = {...have};
   const cand = {stock:[word(LS("stockpulse_room_id"), K), "StockPulse/", /\broomId:\s*"([^"]{6,})"/], tv:[String(tv?.roomId || "").trim().replace(K, "_"), "tv-tracker/", /EMBEDDED_ROOM_ID\s*=\s*'([^']{6,})'/]};
   for (const id in cand) { const [k, u, re] = cand[id], h = have[id]?.k; if (k && k !== h && await live(id, k)) got[id] = {k}; else if (h && k !== h && !await live(id, h)) delete base[id]; else if (h && k === h && !await live(id, h)) delete base[id]; if (!got[id] && !base[id]) { const d = await page(u, re); if (d && await live(id, d)) got[id] = {k:d}; } }
-  const next = {...base, ...got}; if (JSON.stringify(next) !== JSON.stringify(have)) { await saveS({apps:next}); queuePush(); }
+  const next = {...base, ...got}, need = {}; for (const id in cand) { const k = cand[id][0]; if (/^[a-z2-9]{24}$/.test(next[id]?.k || "") && next[id].k !== k && (!k || !await live(id, k))) need[id] = next[id].k; }
+  const fresh = JSON.stringify(need) !== JSON.stringify(handoff); handoff = need; if (JSON.stringify(next) !== JSON.stringify(have)) { await saveS({apps:next}); queuePush(); }
+  if (fresh && ["apps", "home"].includes(view()) && !typing()) route();
 }
 const ROOT = {iron:"ironpulse_rooms", noor:"noorpulse_rooms", perk:"perkpulse_rooms", stock:"stockpulse_rooms", tv:"rooms", home:"homevault_rooms"};
 async function appGet(id, sub = "", root, use) {
@@ -958,11 +960,13 @@ const inHub = () => { const o = S.appSet || {}, l = APPS.concat((o.links || []).
 const hidden = id => (S.appSet?.hide || []).includes(id);
 function readApps(force) {
   return apBusy ||= (async () => {
-    try { await findApps(); await Promise.all(inHub().filter(a => READ[a.id] && !hidden(a.id)).map(async a => { const c = AP[a.id]; if (!force && c && !c.err && Date.now() - c.t < a.ttl * 6e4 && (!c.v?.day || c.v.day === isoD(Date.now()))) return; try { AP[a.id] = {t:Date.now(), v:await READ[a.id]()}; } catch (x) { AP[a.id] = {...c, t:c?.t || 0, err:x.message === "timeout" || x instanceof TypeError ? "Couldn't reach this app's data. Showing the last numbers." : x.message}; } if (view() === "apps" && !typing()) route(); })); store("kv", "readwrite").put(JSON.parse(JSON.stringify(AP)), "apps"); }
-    finally { apBusy = null; if (["apps", "home"].includes(view()) && !typing()) route(); }
+    let was; try { await findApps(); was = JSON.stringify(S.apps || {}); await Promise.all(inHub().filter(a => READ[a.id] && !hidden(a.id)).map(async a => { const c = AP[a.id]; if (!force && c && !c.err && Date.now() - c.t < a.ttl * 6e4 && (!c.v?.day || c.v.day === isoD(Date.now()))) return; try { AP[a.id] = {t:Date.now(), v:await READ[a.id]()}; } catch (x) { AP[a.id] = {...c, t:c?.t || 0, err:x.message === "timeout" || x instanceof TypeError ? "Couldn't reach this app's data. Showing the last numbers." : x.message}; } if (view() === "apps" && !typing()) route(); })); store("kv", "readwrite").put(JSON.parse(JSON.stringify(AP)), "apps"); }
+    finally { apBusy = null; if (was && was !== JSON.stringify(S.apps || {})) readApps(); if (["apps", "home"].includes(view()) && !typing()) route(); }
   })();
 }
-const appUrl = a => /^https:\/\//.test(a.url) ? a.url : HOST + a.url;
+/* Private codes for apps that aren't set up on this device yet. The part after # never leaves the device, and a device with a working code is left alone. */
+let handoff = {};
+const appUrl = a => /^https:\/\//.test(a.url) ? a.url : HOST + a.url + (handoff[a.id] ? "#join=" + handoff[a.id] : "");
 const appDue = () => inHub().filter(a => !hidden(a.id)).flatMap(a => (AP[a.id]?.v?.due || []).map(x => ({...x, a}))).sort((x, y) => (x.d ?? -.5) - (y.d ?? -.5));
 const dueRow = x => `<a class="dueR" href="${esc(appUrl(x.a))}" target="_blank" rel="noopener" style="--c:${x.a.c}"><span>${x.a.e}</span><b>${esc(x.t)}</b><em class="${x.d === null || x.d <= 1 ? "hot" : ""}">${x.d === null ? "now" : x.d < 0 ? "overdue" : inDays(x.d)}</em></a>`;
 function widget(a) {
