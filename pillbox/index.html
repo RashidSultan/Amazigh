@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pill Box">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1561b0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f3f73" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<title>Pill Box</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1b2a);--ink:light-dark(#10243a,#eaf2fb);--mut:light-dark(#4c6076,#a9bccf);--band:light-dark(#1561b0,#0f3f73);--lid:light-dark(#3b82cd,#1f5a99);--soft:light-dark(#e4effb,#17304a);--line:light-dark(#c5d6e8,#2c4763);--blue:light-dark(#1561b0,#86bdf5);--hot:light-dark(#c23a17,#ff9b7d);--field:light-dark(#fff,#0d1b2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:760px;margin:auto;padding:20px 16px}
+h1{font-size:32px;line-height:1.05;margin:0}h2{font-size:22px;line-height:1.2;margin:0}p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:none;border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer}
+button.main{background:var(--band);border-color:var(--band);color:#fff}
+input:not([type=checkbox]),select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--field)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--band);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+main{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important}
+header .top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+#sum{font-size:18px;font-weight:600}
+.set{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px;margin:16px 0 12px}
+.set label{font-size:14px}.set input,.set select{color:var(--ink);border:0}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.grid i{font-style:normal;font-size:13px;text-align:center}
+.grid button{padding:0;min-height:44px;border:0;border-radius:8px;background:linear-gradient(to top,#fff var(--f,0%),var(--lid) var(--f,0%));color:#fff;font-size:15px;line-height:1.05}
+.grid button.half{background:var(--lid);box-shadow:inset 0 -9px 0 #ffffffb0;padding-bottom:7px}
+.grid button.full{background:#fff;color:#0f4e90}
+.grid button.now{outline:3px solid #ffb59f;outline-offset:-1px}
+.grid small{display:block;font-size:13px}
+#dayline{min-height:24px;margin-top:10px;font-size:15px}
+#next{background:#fff;color:#0f4e90;border:0;margin-top:10px;width:100%}
+</style>
+<header><div class="in">
+<div class="top"><h1>Pill box</h1><p id="sum">Loading…</p></div>
+<div class="set">
+<label for="start">First day in the box<input type="date" id="start"></label>
+<label for="days">Days it holds<select id="days"><option>7</option><option>14</option><option>28</option><option>30</option><option selected>31</option></select></label>
+</div>
+<div class="grid" id="box"></div>
+<p id="dayline" aria-live="polite">Tap a day to see what is missing from it.</p>
+<button id="next" hidden></button>
+</div></header>
+
+<style>
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.bar button{flex:1 1 auto}.bar button[aria-pressed=true]{background:var(--soft);border-color:var(--blue);color:var(--blue)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.med{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:16px 0;border-top:1px solid var(--line)}
+
+input[type=checkbox]{width:32px;height:32px;margin:4px;accent-color:light-dark(#1561b0,#86bdf5);cursor:pointer}
+.med h3{margin:0;font-size:19px;line-height:1.25;overflow-wrap:anywhere}.med h3 span{font-weight:400;color:var(--mut)}
+.mut{color:var(--mut);font-size:15px;overflow-wrap:anywhere}
+.st{font-weight:600;margin-top:4px}.st.hot{color:var(--hot)}.st.ok{color:var(--blue)}
+/*acts*/.acts{grid-column:1/-1;display:flex;gap:8px;margin-top:8px}.acts button{flex:1 1 auto;padding-inline:8px;font-size:15px}
+.acts button[aria-pressed=true]{background:var(--soft);border-color:var(--blue);color:var(--blue)}
+.empty{padding:28px 20px;background:var(--soft);border-radius:14px;margin-top:14px}
+</style>
+<main class="in">
+<div class="head"><h2>Medications</h2><button class="main" id="add">Add medication</button></div>
+<div id="tools" hidden>
+<div class="bar" id="filters"><button data-f="all" aria-pressed="true">All</button><button data-f="todo" aria-pressed="false">Not full</button><button data-f="ord" aria-pressed="false">Ordered</button></div>
+<input type="search" id="q" placeholder="Search medications" aria-label="Search medications">
+</div>
+<p id="msg" class="empty" role="status">Loading your saved list…</p>
+<button id="signin" class="main" style="width:100%;margin-top:12px" hidden>Sign in with Google</button>
+<div id="list"></div>
+<button id="many" style="width:100%;margin-top:12px">Add several names at once</button>
+</main>
+
+<style>
+dialog{width:min(520px,calc(100vw - 24px));max-height:90dvh;overflow:auto;border:0;border-radius:16px;padding:20px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#04101ccc}
+dialog form,.stackd{display:grid;gap:14px}
+dialog label,legend{font-weight:600;font-size:15px}
+fieldset{border:0;padding:0;margin:0}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.chips label{display:flex;align-items:center;gap:6px;font-weight:400;min-height:44px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}
+.pick button{background:var(--soft);color:var(--ink)}.pick button.on{background:var(--band);color:#fff}
+.del{color:var(--hot)}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:520px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:56px}
+#toast button{border-color:currentColor}
+</style>
+<dialog id="dm" aria-labelledby="dmT"><form id="fm">
+<h2 id="dmT">Add medication</h2>
+<label for="name">Name<input id="name" required maxlength="120" autocomplete="off"></label>
+<div class="two"><label for="dose">Strength<input id="dose" maxlength="60" placeholder="From the bottle" autocomplete="off"></label>
+<label for="qty">Pills each time<input id="qty" type="number" min="0.25" max="20" step="0.25" inputmode="decimal"></label></div>
+<label for="freq">How often<select id="freq"></select></label>
+<fieldset><legend>When</legend><div class="chips" id="slots"></div></fieldset>
+<label for="note">Note<input id="note" maxlength="300" placeholder="With food, Sundays only…" autocomplete="off"></label>
+<div class="row"><button type="button" data-close>Cancel</button><button class="main" id="saveM">Save</button></div>
+<button type="button" class="del" id="del">Remove this medication</button>
+</form></dialog>
+
+<dialog id="dp" aria-labelledby="dpT"><div class="stackd">
+<h2 id="dpT"></h2><p class="mut">Tap the last day you were able to fill.</p>
+<div class="grid pick" id="pick"></div>
+<div class="row"><button id="none">Nothing filled yet</button><button data-close>Cancel</button></div>
+</div></dialog>
+
+<dialog id="dn" aria-labelledby="dnT"><form id="fn">
+<h2 id="dnT">Add several names</h2>
+<label for="names">One medication per line<textarea id="names" rows="8" required></textarea></label>
+<p class="mut">You can set how often for each one afterwards.</p>
+<div class="row"><button type="button" data-close>Cancel</button><button class="main">Add them</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const FREQ={'':['Not set yet',0],d1:['Once a day',1],d2:['Twice a day',2],d3:['3 times a day',3],d4:['4 times a day',4],eod:['Every other day',0],wk:['Once a week',0],mo:['Once a month',0],prn:['Only as needed (not in the box)',0]};
+const SLOTS=['Morning','Noon','Evening','Bedtime'];
+// dates are kept as YYYY-MM-DD in local time
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dt=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c,12)};
+const plus=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
+const gap=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
+const today=()=>iso(new Date());
+const nice=s=>dt(s).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+const okDate=s=>/^\d{4}-\d\d-\d\d$/.test(s||'');
+
+let db=null,ready=false,boxSaved=false,meds={},box={start:today(),days:31},filter='all',edit=null,picking=null,day=null,tt;
+const end=()=>plus(box.start,box.days-1);
+const inBox=m=>m.freq!=='prn';
+const full=m=>!!m.through&&m.through>=end();
+// first day that still needs pills
+const resume=m=>{if(!m.through)return box.start;const n=plus(m.through,1),lo=box.start<today()?box.start:today();return n>lo?n:lo};
+const all=()=>Object.entries(meds).map(([id,m])=>({...m,id})).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+
+function toast(t,undo){const el=$('toast'),b=el.querySelector('button');el.querySelector('span').textContent=t;b.hidden=!undo;b.onclick=()=>{el.hidden=true;undo()};el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,undo?8000:5000)}
+const chain={};
+function write(path,data){
+  const go=()=>data?db.doc(path).set(data):db.doc(path).delete();
+  const p=(chain[path]||Promise.resolve()).then(go);
+  chain[path]=p.catch(()=>{});
+  return p;
+}
+async function saveMed(id,data){
+  if(!ready){toast('Still connecting. Try again in a moment.');return false}
+  const was=meds[id];
+  if(data)meds[id]=data;else delete meds[id];
+  draw();
+  try{await write('meds/'+id,data);return true}
+  catch(e){if(e.message==='waiting'){toast('No connection yet. Keep this page open and it will save when you are back online.');return true}if(was)meds[id]=was;else delete meds[id];draw();toast('That did not save. Check your connection and try again.');return false}
+}
+async function saveBox(b){
+  if(!ready){draw();toast('Still connecting. Try again in a moment.');return}
+  const was=box;box=b;day=null;draw();
+  try{await write('box/current',{start:b.start,days:b.days});boxSaved=true}
+  catch(e){if(e.message==='waiting'){toast('No connection yet. Keep this page open and it will save when you are back online.');return}box=was;draw();toast('That did not save. Check your connection and try again.')}
+}
+const strip=m=>{const c={...m};delete c.id;return c};
+const change=(id,p)=>saveMed(id,{...meds[id],...p});
+
+function weekHead(){return ['S','M','T','W','T','F','S'].map(x=>`<i>${x}</i>`).join('')}
+function cells(f){let h=weekHead();for(let i=0;i<box.days;i++){const d=plus(box.start,i),x=dt(d),col=i?'':`style="grid-column:${x.getDay()+1}"`;const mo=!i||x.getDate()===1?`<small>${x.toLocaleDateString('en-US',{month:'short'})}</small>`:'';h+=f(d,x.getDate(),mo,col)}return h}
+function put(el,h){if(el._h===h)return;const a=document.activeElement,k=el.contains(a)&&a.dataset.k;el.innerHTML=el._h=h;if(k)[...el.querySelectorAll('[data-k]')].find(x=>x.dataset.k===k)?.focus()}
+
+function status(m){
+  if(!inBox(m))return['','Kept outside the box'];
+  if(full(m))return['ok','Full through '+nice(m.through)];
+  const r=resume(m),n=FREQ[m.freq]?.[1]||0,left=gap(r,end())+1;
+  const need=n&&m.qty?` (${+(n*m.qty*left).toFixed(2)} pills to finish)`:'';
+  if(m.through&&m.through>=plus(box.start,-1)||m.through&&m.through>=today())return['hot',`Filled until ${nice(m.through)}. Start again from ${nice(r)}${need}`];
+  return['hot',`Not filled yet. Start from ${nice(r)}${need}`];
+}
+function card(m){
+  const[c,t]=status(m),how=[m.freq?FREQ[m.freq]?.[0]:'',(m.slots||[]).join(', '),m.qty?m.qty+(m.qty>1?' pills':' pill')+' each time':''].filter(Boolean).join(' · ');
+  return `<article class="med">${inBox(m)?`<input type="checkbox" data-k="c${esc(m.id)}" data-a="full" data-id="${esc(m.id)}" aria-label="All ${box.days} days filled: ${esc(m.name)}" ${full(m)?'checked':''}>`:'<span class="out"></span>'}
+<div><h3>${esc(m.name)} <span>${esc(m.dose)}</span></h3><p class="mut">${esc(how)||'How often is not set. Tap Edit.'}</p>${m.note?`<p class="mut">${esc(m.note)}</p>`:''}<p class="st ${c}">${esc(t)}</p></div>
+<div class="acts">${inBox(m)?`<button data-k="u${esc(m.id)}" data-a="until" data-id="${esc(m.id)}">Filled until…</button>`:''}<button data-k="o${esc(m.id)}" data-a="ord" data-id="${esc(m.id)}" aria-pressed="${!!m.ordered}">${m.ordered?'Ordered '+(okDate(m.ordered)?dt(m.ordered).toLocaleDateString('en-US',{month:'short',day:'numeric'}):''):'Mark ordered'}</button><button data-k="e${esc(m.id)}" data-a="edit" data-id="${esc(m.id)}">Edit</button></div></article>`;
+}
+function draw(){
+  const L=all(),B=L.filter(inBox),done=B.filter(full).length;
+  if(document.activeElement!==$('start'))$('start').value=box.start;
+  if(![...$('days').options].some(o=>+o.value===box.days))$('days').add(new Option(box.days));
+  $('days').value=box.days;
+  if(ready)$('sum').textContent=B.length?(done===B.length?`All ${B.length} full`:`${done} of ${B.length} full`):'Nothing added yet';
+  put($('box'),cells((d,n,mo,col)=>{const k=B.filter(m=>m.through&&m.through>=d).length,c=B.length&&k===B.length?'full':k?'half':'';return `<button ${col} data-k="${d}" data-d="${d}" class="${c} ${d===today()?'now':''}" aria-label="${nice(d)}: ${k} of ${B.length} filled">${mo}${n}</button>`}));
+  if(day){const miss=B.filter(m=>!m.through||m.through<day).map(m=>m.name);$('dayline').textContent=nice(day)+': '+(!B.length?'no medications added yet.':miss.length?'missing '+miss.join(', ')+'.':'everything is in.')}
+  else $('dayline').textContent='Tap a day to see what is missing from it.';
+  const nx=plus(end(),1);$('next').hidden=!B.length||!(done===B.length||today()>=plus(end(),-7));$('next').textContent='Start the next box from '+nice(nx);
+  if(!ready)return;
+  $('tools').hidden=!L.length;$('q').hidden=L.length<7;
+  const q=L.length<7?'':$('q').value.trim().toLowerCase();
+  const S=L.filter(m=>(filter==='all'||(filter==='todo'?inBox(m)&&!full(m):m.ordered))&&(!q||(m.name+' '+(m.dose||'')).toLowerCase().includes(q)));
+  $('msg').hidden=!!S.length;
+  $('msg').textContent=L.length?(q?'No medication matches that search.':filter==='todo'?'Every medication is full.':'Nothing is marked as ordered.'):'Set the first day in the box above, then add the first medication. Each one gets a checkbox for the full box, a "filled until" date and an ordered mark.';
+  put($('list'),S.map(card).join(''));
+}
+
+function openMed(id,v){
+  edit=id;const m=v||meds[id]||{};
+  $('dmT').textContent=id?'Edit medication':'Add medication';$('del').hidden=!id;
+  $('name').value=m.name||'';$('dose').value=m.dose||'';$('qty').value=m.qty??(id?'':1);$('freq').value=m.freq||'';$('note').value=m.note||'';
+  SLOTS.forEach(s=>$('s'+s).checked=(m.slots||[]).includes(s));
+  if(!$('dm').open)$('dm').showModal();
+}
+const formVals=()=>({name:$('name').value.trim(),dose:$('dose').value.trim(),qty:+$('qty').value||null,freq:$('freq').value,slots:SLOTS.filter(s=>$('s'+s).checked),note:$('note').value.trim()});
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+const blank={through:null,prev:null,ordered:null};
+async function ensureBox(){if(!boxSaved)await saveBox({...box})}
+
+$('freq').innerHTML=Object.entries(FREQ).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+$('slots').innerHTML=SLOTS.map(s=>`<label for="s${s}"><input type="checkbox" id="s${s}">${s}</label>`).join('');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('add').onclick=()=>openMed(null);
+$('many').onclick=()=>$('dn').showModal();
+$('fm').onsubmit=async e=>{e.preventDefault();const v=formVals();if(!v.name)return;const id=edit||newId();$('saveM').disabled=true;
+  if(ready&&!edit)await ensureBox();
+  const ok=await saveMed(id,{...blank,...(meds[id]||{}),...v});$('saveM').disabled=false;if(ok)$('dm').close()};
+$('fn').onsubmit=async e=>{e.preventDefault();const have=new Set(all().map(m=>m.name.toLowerCase())),N=[];
+  for(const x of $('names').value.split('\n')){const n=x.trim().slice(0,120);if(n&&!have.has(n.toLowerCase())){have.add(n.toLowerCase());N.push(n)}}
+  if(!ready){toast('Still connecting. Try again in a moment.');return}
+  if(N.length)await ensureBox();const bad=[];
+  for(const n of N)if(!await saveMed(newId(),{...blank,name:n,dose:'',qty:null,freq:'',slots:[],note:''}))bad.push(n);
+  $('names').value=bad.join('\n');if(!bad.length){$('dn').close();toast(N.length?`${N.length} added`:'Those are already on the list')}};
+$('del').onclick=async()=>{const id=edit,m=meds[id];$('dm').close();if(await saveMed(id,null))toast(m.name+' removed',()=>saveMed(id,m))};
+
+$('list').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const id=b.dataset.id,m=meds[id];if(!m)return;
+  const a=b.dataset.a;
+  if(a==='edit')openMed(id);
+  if(a==='ord'){$('list')._h='';change(id,{ordered:m.ordered?null:today()})}
+  if(a==='full'){
+    $('list')._h=''; // the browser already flipped the box, so force a redraw
+    if(full(m))change(id,{through:m.prev&&m.prev<end()?m.prev:null,prev:null});
+    else if(await change(id,{through:end(),prev:m.through||null,ordered:null}))toast(m.name+' is full'+(m.ordered?', ordered mark cleared':''),()=>saveMed(id,m));
+  }
+  if(a==='until'){picking=id;$('dpT').textContent=m.name+' is filled until';
+    $('pick').innerHTML=cells((d,n,mo,col)=>`<button ${col} data-d="${d}" class="${m.through&&d<=m.through?'on':''}" aria-label="${nice(d)}">${mo}${n}</button>`);$('dp').showModal()}
+});
+function setThrough(d){const id=picking,m=meds[id];$('dp').close();if(!m)return;change(id,{through:d,prev:null}).then(ok=>ok&&toast(d?m.name+' filled until '+nice(d):m.name+' marked not filled',()=>saveMed(id,m)))}
+$('pick').onclick=e=>{const b=e.target.closest('[data-d]');if(b)setThrough(b.dataset.d)};
+$('none').onclick=()=>setThrough(null);
+$('box').onclick=e=>{const b=e.target.closest('[data-d]');if(b){day=b.dataset.d;draw()}};
+$('start').onchange=e=>{if(okDate(e.target.value)&&e.target.value>='2020')saveBox({...box,start:e.target.value})};
+$('start').onblur=()=>draw();
+$('days').onchange=e=>saveBox({...box,days:+e.target.value});
+$('next').onclick=()=>{const was={...box};saveBox({start:plus(end(),1),days:box.days}).then(()=>box.start!==was.start&&toast('New box started',()=>saveBox(was)))};
+$('filters').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
+$('q').oninput=draw;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
+
+// keep a half-written entry when a new version of the page loads
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({m:$('dm').open?{id:edit,v:formVals()}:null,n:$('dn').open?$('names').value:null}));
+const back=d=>{if(d?.m)openMed(d.m.id,d.m.v);if(d?.n!=null){$('names').value=d.n;$('dn').showModal()}};
+hot?.ready?hot.ready(back):back(hot?.data);
+
+draw();
+const fail=t=>{if(!ready){$('sum').textContent='Not connected';$('msg').textContent=t}};
+/* Saved under amazigh/<your user id>/pillbox in the same Firebase project as Amazigh, which only you can read.
+   The app name matches Amazigh's, so being signed in there signs you in here. */
+const CFG={apiKey:"AIzaSyCtAme9cTAdyh__07XZYeqWF29L3Nv4A4s",authDomain:"rst-prod-sync.firebaseapp.com",databaseURL:"https://rst-prod-sync-default-rtdb.firebaseio.com",projectId:"rst-prod-sync"};
+let timer;
+(async()=>{
+  let A,U,D;
+  try{const b='https://www.gstatic.com/firebasejs/12.0.0/firebase-';[A,U,D]=await Promise.all([import(b+'app.js'),import(b+'auth.js'),import(b+'database.js')])}
+  catch(e){fail('Could not connect. Check your connection, then reopen this page.');return}
+  const app=A.initializeApp(CFG,'recallhub'),auth=U.getAuth(app),rt=D.getDatabase(app,CFG.databaseURL);
+  let stop=null;
+  $('signin').onclick=async()=>{try{await U.signInWithPopup(auth,new U.GoogleAuthProvider())}catch(e){const c=e.code||'';if(!/popup-closed|cancelled/.test(c))toast(c==='auth/popup-blocked'?'Your browser blocked the sign-in window. Allow pop-ups and try again.':'Sign-in did not work. Please try again.')}};
+  U.onAuthStateChanged(auth,u=>{
+    stop?.();stop=null;clearTimeout(timer);ready=false;meds={};boxSaved=false;box={start:today(),days:31};
+    $('signin').hidden=!!u;
+    if(!u){$('list')._h=$('list').innerHTML='';$('tools').hidden=true;$('msg').hidden=false;$('sum').textContent='Signed out';$('msg').textContent='Sign in with the same Google account you use for Amazigh to see the medications.';draw();return}
+    $('msg').hidden=false;$('msg').textContent='Loading your saved list…';$('sum').textContent='Loading…';
+    timer=setTimeout(()=>fail('Your saved list is taking a while to load. It will appear when the connection is back.'),10000);
+    const at=p=>D.ref(rt,'amazigh/'+u.uid+'/pillbox'+(p?'/'+p:''));
+    const soon=p=>{let t;return Promise.race([p,new Promise((_,no)=>t=setTimeout(()=>no(new Error('waiting')),12000))]).finally(()=>clearTimeout(t))};
+    db={doc:p=>({set:v=>soon(D.set(at(p),JSON.parse(JSON.stringify(v)))),delete:()=>soon(D.remove(at(p)))})};
+    stop=D.onValue(at(),s=>{const v=s.val()||{},b=v.box?.current;meds=v.meds||{};if(b&&okDate(b.start)&&+b.days>0){box={start:b.start,days:Math.min(62,+b.days)};boxSaved=true}ready=true;clearTimeout(timer);draw()},
+      ()=>{clearTimeout(timer);fail('Firebase refused to open the list. Check that this is the Google account you use for Amazigh.')});
+  });
+})();
+}
+</script>
+</body>
+</html>
